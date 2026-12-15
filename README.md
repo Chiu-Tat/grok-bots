@@ -29,5 +29,6 @@ New classrooms should also ship the header playback speed control: 1×, 1.25×, 
 - [Token Embeddings](https://chiu-tat.github.io/grok-bots/classrooms/token-embeddings.html) — OpenMAIC classroom
 - [The Robot Jacobian](https://chiu-tat.github.io/grok-bots/classrooms/robot-jacobian.html) — OpenMAIC classroom
 - [Physical Alignment in Robotics](https://chiu-tat.github.io/grok-bots/classrooms/physical-alignment.html) — OpenMAIC classroom
+- [Differential Inverse Kinematics and Singularities](https://chiu-tat.github.io/grok-bots/classrooms/differential-inverse-kinematics.html) — OpenMAIC classroom
 
 Homepage: [https://chiu-tat.github.io/grok-bots/](https://chiu-tat.github.io/grok-bots/)
