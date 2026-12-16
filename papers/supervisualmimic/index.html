@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Super Visual Mimic — a reading tour</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230e6b66'/%3E%3C/svg%3E">
+  <meta name="description" content="A two-column reading tour of Super Visual Mimic (arXiv:2612.23596): the paper’s PDF on the left, and an explanation with source highlights and interactive visuals on the right.">
+  <!--
+    Reading layout follows the idea of Paper Tour by Nikolas Rauscher (MIT):
+    the original document stays visible while explanations, highlights, and
+    interactive visuals sit beside it. This page is static. It is not the
+    Paper Tour application (no server, account, or model API).
+    PDF.js, Apache-2.0, Copyright Mozilla Foundation: vendor/pdf.min.js.
+    The paper PDF is streamed from arXiv and is not stored in this site.
+  -->
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1c1915;
+      --muted: #5e584e;
+      --line: #e4dccb;
+      --paper: #f6f1e7;
+      --card: #fffdf8;
+      --stage: #241f1b;
+      --stage-2: #322b25;
+      --teal: #0e6b66;
+      --teal-soft: #e5f3f1;
+      --gold: #c98512;
+      --gold-soft: rgba(232, 176, 48, 0.45);
+      --danger: #8c3a2f;
+      --shadow: 0 18px 50px rgba(40, 28, 14, 0.18);
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    a { color: var(--teal); }
+    .top {
+      display: flex;
+      gap: 1.25rem;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.55rem 1rem;
+      border-bottom: 1px solid var(--line);
+      background: #fffdf8;
+    }
+    .top h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+    .top p { margin: 0; color: var(--muted); font-size: 0.82rem; }
+    .top nav { display: flex; flex-wrap: wrap; gap: 0.75rem; font-family: "Avenir Next", "Segoe UI", sans-serif; font-size: 0.78rem; }
+    .split { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(22rem, 0.88fr); min-height: 0; }
+    .pdf-col {
+      background: var(--stage);
+      color: #f4efe6;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      min-width: 0;
+    }
+    .pdf-bar, .pdf-foot {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 0.7rem;
+      background: var(--stage-2);
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      font-size: 0.78rem;
+    }
+    .pdf-bar strong { font-weight: 600; }
+    .pdf-bar .spacer { flex: 1; }
+    .pdf-bar button, .jump, .toc button, .stepper button, .terms button, .nextbar button {
+      background: transparent;
+      border: 1px solid rgba(244, 239, 230, 0.35);
+      color: inherit;
+      border-radius: 999px;
+      padding: 0.2rem 0.7rem;
+    }
+    .pdf-bar button:hover, .jump:hover { border-color: #e8b030; }
+    .pdf-bar input[type="number"] {
+      width: 3.2rem;
+      background: transparent;
+      border: 1px solid rgba(244, 239, 230, 0.35);
+      border-radius: 8px;
+      padding: 0.15rem 0.3rem;
+      color: #f4efe6;
+    }
+    .follow-off { color: #e8b030; }
+    .stage {
+      overflow: auto;
+      min-height: 0;
+      padding: 1rem 0 1.5rem;
+    }
+    .sheet {
+      position: relative;
+      margin: 0 auto;
+      width: fit-content;
+      background: white;
+      box-shadow: var(--shadow);
+    }
+    .sheet canvas { display: block; background: #fff; }
+    #highlights, .page-ring { position: absolute; inset: 0; pointer-events: none; }
+    .hl {
+      position: absolute;
+      background: var(--gold-soft);
+      mix-blend-mode: multiply;
+      border-radius: 2px;
+    }
+    .page-ring {
+      border: 3px solid transparent;
+      box-shadow: inset 0 0 0 0 transparent;
+      transition: border-color 0.2s ease;
+    }
+    .page-ring.on { border-color: #e0a020; }
+    .pdf-status, .pdf-foot { color: #d9d0c3; }
+    .pdf-foot { line-height: 1.35; }
+    .tour {
+      overflow: auto;
+      min-height: 0;
+      background: var(--paper);
+    }
+    .tour-inner { padding: 1.1rem 1.25rem 5rem; max-width: 46rem; }
+    .lede { font-size: 1.05rem; line-height: 1.45; margin: 0 0 0.8rem; }
+    .note {
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .toc { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.8rem 0 1.2rem; }
+    .toc button {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 0.18rem 0.6rem;
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      font-size: 0.72rem;
+    }
+    .toc button.on { background: var(--teal); color: white; border-color: var(--teal); }
+    .stop { padding: 1rem 0 1.15rem; border-top: 1px solid var(--line); }
+    .stop header { display: flex; gap: 0.75rem; align-items: baseline; justify-content: space-between; }
+    .kicker {
+      margin: 0;
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--teal);
+    }
+    .stop h2 { margin: 0.15rem 0 0.45rem; font-size: 1.28rem; line-height: 1.2; font-weight: 600; }
+    .jump {
+      flex: none;
+      border-color: var(--line) !important;
+      color: var(--ink);
+      background: var(--card) !important;
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      font-size: 0.72rem;
+    }
+    .stop.active .jump { border-color: var(--teal) !important; color: var(--teal); }
+    .prose { margin: 0; line-height: 1.5; font-size: 1.02rem; }
+    .prose p { margin: 0.55rem 0; }
+    .board {
+      margin-top: 0.8rem;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 0.8rem 0.9rem 0.9rem;
+    }
+    .badge {
+      display: inline-block;
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border-radius: 999px;
+      padding: 0.12rem 0.45rem;
+      margin-bottom: 0.45rem;
+    }
+    .badge.reported { background: var(--teal-soft); color: var(--teal); }
+    .badge.illustration { background: #fff4dc; color: #8a5a08; }
+    .eq {
+      font-family: "Iowan Old Style", Palatino, Georgia, serif;
+      font-size: 1.12rem;
+      line-height: 1.45;
+      margin: 0.2rem 0 0.55rem;
+    }
+    .terms { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .terms button, .stepper button, .choices button {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 999px;
+      padding: 0.18rem 0.6rem;
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      font-size: 0.78rem;
+    }
+    .terms button[aria-pressed="true"], .stepper button[aria-pressed="true"], .choices button[aria-pressed="true"] {
+      background: var(--teal);
+      color: white;
+      border-color: var(--teal);
+    }
+    .term-note, .readout { margin: 0.55rem 0 0; line-height: 1.4; }
+    .slider { width: 100%; accent-color: var(--teal); }
+    label.slider-label { display: block; font-family: "Avenir Next", "Segoe UI", sans-serif; font-size: 0.78rem; color: var(--muted); margin-top: 0.35rem; }
+    .bars { display: grid; gap: 0.45rem; margin-top: 0.55rem; }
+    .bar-row { display: grid; grid-template-columns: 11.5rem minmax(0, 1fr) auto; gap: 0.45rem; align-items: center; font-family: "Avenir Next", "Segoe UI", sans-serif; font-size: 0.75rem; }
+    .track { position: relative; height: 0.72rem; background: #f0e9db; border-radius: 999px; }
+    .fill { position: absolute; inset: 0 auto 0 0; background: #b7aaa0; border-radius: 999px; }
+    .fill.ours { background: var(--teal); }
+    .whisker { position: absolute; top: -3px; height: calc(100% + 6px); border-left: 2px solid var(--ink); border-right: 2px solid var(--ink); }
+    .whisker::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px solid var(--ink); }
+    .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    video { width: 100%; max-height: 18rem; background: #111; border-radius: 10px; }
+    .loop {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.4rem;
+      margin-top: 0.6rem;
+    }
+    .phase {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.45rem;
+      min-height: 6.5rem;
+      background: #fff;
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      font-size: 0.75rem;
+      line-height: 1.35;
+    }
+    .phase.on { border-color: var(--teal); background: var(--teal-soft); }
+    .phase strong { display: block; font-size: 0.8rem; margin-bottom: 0.2rem; }
+    .flow {
+      height: 0.45rem;
+      margin-top: 0.55rem;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--teal), var(--teal) 70%, #e4dccb 70%, #e4dccb);
+      background-size: 200% 100%;
+    }
+    .flow.run { animation: flow 1.8s linear infinite; }
+    @keyframes flow { from { background-position: 0 0; } to { background-position: -200% 0; } }
+    .sg-svg { width: 100%; height: auto; display: block; margin-top: 0.4rem; }
+    .sg-svg .pulse { stroke-dasharray: 8 6; animation: dash 1.1s linear infinite; }
+    @keyframes dash { to { stroke-dashoffset: -28; } }
+    .nextbar {
+      position: sticky;
+      bottom: 0;
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.55rem 0;
+      background: linear-gradient(to top, var(--paper) 70%, transparent);
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+    }
+    .nextbar button { border-color: var(--line); background: var(--card); color: var(--ink); }
+    .src { margin: 0.45rem 0 0; }
+    @media (max-width: 960px) {
+      body { height: auto; display: block; }
+      .split { display: block; }
+      .pdf-col { height: 58vh; position: sticky; top: 0; z-index: 2; }
+      .bar-row { grid-template-columns: 1fr; }
+      .loop { grid-template-columns: 1fr 1fr; }
+      .top { align-items: flex-start; flex-direction: column; gap: 0.25rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .flow.run, .sg-svg .pulse { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>Super Visual Mimic</h1>
+      <p>Learning Perceptive Humanoid Control in Hours · arXiv:2612.23596v1 · 15 Dec 2026</p>
+    </div>
+    <nav>
+      <a href="https://arxiv.org/abs/2612.23596">Abstract</a>
+      <a href="https://arxiv.org/pdf/2612.23596">PDF</a>
+      <a href="https://supervisualmimic.github.io/">Project page</a>
+      <a href="https://github.com/SuperVisualMimic/SuperVisualMimic">Code</a>
+    </nav>
+  </header>
+  <div class="split">
+    <section class="pdf-col" aria-label="Original paper">
+      <div class="pdf-bar">
+        <button type="button" id="prev-page" aria-label="Previous page">Prev</button>
+        <label>Page <input id="page-input" type="number" min="1" value="1" aria-label="Page number"> / <span id="page-count">23</span></label>
+        <button type="button" id="next-page" aria-label="Next page">Next</button>
+        <strong id="page-label" class="spacer">Abstract</strong>
+        <button type="button" id="follow-btn">Following the tour</button>
+      </div>
+      <div class="stage" id="stage">
+        <div class="sheet" id="sheet">
+          <canvas id="pdf-canvas" aria-label="Current page of the Super Visual Mimic PDF"></canvas>
+          <div id="highlights"></div>
+          <div class="page-ring" id="page-ring"></div>
+        </div>
+        <p class="pdf-status" id="pdf-status">Opening the paper from arXiv…</p>
+      </div>
+      <p class="pdf-foot">The pages are the arXiv PDF, streamed from arxiv.org. They are not copied into this repository. Amber marks are reading highlights added by this page.</p>
+    </section>
+    <section class="tour" id="tour" aria-label="Explanation">
+      <div class="tour-inner">
+        <p class="lede">A reading tour of Liu, You, Yu, Yu, Ji, Zhang, Fan, and Abraham, beside the paper itself. The left column is the PDF. This column says what each passage is doing.</p>
+        <p class="note">Yilang Liu* and Haoxiang You* (Yale); Xihang Yu, Eric Yang Yu, Songyuan Zhang, and Chuchu Fan (MIT); Yandong Ji (UC San Diego); Ian Abraham (Yale). Starred authors contributed equally. Correspondence addresses on the first page include ian.abraham@sydney.edu.au.</p>
+        <p class="note">Blocks marked <strong>Reported</strong> use numbers printed in the paper. Blocks marked <strong>Illustration</strong> are teaching drawings. A slider there evaluates an equation from the paper; it is not a new measurement.</p>
+        <div class="toc" id="toc"></div>
+
+        <article class="stop" id="claim" data-page="1" data-label="Abstract" data-query="less than 2 GPU-hours|seven hours">
+          <header>
+            <div>
+              <p class="kicker">Abstract · page 1</p>
+              <h2>The claim</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>Super Visual Mimic trains one image-conditioned humanoid controller, in a single stage, for parkour over hard terrain. A learned world model sees the terrain around the body. A privileged motion tracker and a visual policy share one motor decoder and are optimized together.</p>
+            <p>The abstract states two time results. On the parkour tasks, the method needs less than 2 GPU-hours to outperform a PHP baseline trained for 41 GPU-hours. With 7 hours on one GPU, the same framework learns a generalist policy that runs a wide set of dynamic whole-body motions, generalizes to terrains it did not train on, chooses and composes skills without a separate motion generator, and transfers zero-shot across physics simulators.</p>
+            <p>Section 4.2 later gives the more precise scores behind those sentences: all 40 PHP trials in 1.3–1.6 GPU-hours, and 166.7 of 185 trials on the main benchmark in 7.6 GPU-hours. The abstract’s “7 hours” and “less than 2 GPU-hours” are the paper’s own summaries of that training.</p>
+          </div>
+        </article>
+
+        <article class="stop" id="problem" data-page="2" data-label="Figure 1" data-query="Figure 1">
+          <header>
+            <div>
+              <p class="kicker">Figure 1 · page 2</p>
+              <h2>What the depth policy is for</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>SuperMimic had already made whole-body tracking fast, but on flat ground and from proprioception. Parkour is different: the robot has to clear obstacles up to roughly its own height, so the controller has to see the geometry and change the motion. Figure 1 is the paper’s picture of that policy: one depth-based generalist doing vaults, hurdles, high climbs, and drop-and-rolls.</p>
+            <p>Earlier visual controllers, including PHP, usually train several privileged experts, distill them into a visual student, and sometimes keep training the student with reinforcement learning. This paper’s bet is that the tracker and the visual policy can learn at the same time, so that distillation pipeline is not a separate stage.</p>
+          </div>
+          <div class="board">
+            <span class="badge reported">Project video</span>
+            <p class="prose">The clip below is the official project video, streamed from supervisualmimic.github.io. It is not a figure in the PDF. Figure 1, on the left, is the paper’s still of the same setting: one depth policy for those dynamic skills.</p>
+            <video controls preload="none" poster="https://supervisualmimic.github.io/media/parkour-wide-poster.webp">
+              <source src="https://supervisualmimic.github.io/media/supervisualmimic.mp4" type="video/mp4">
+            </video>
+            <p class="note src">If the video does not play, open <a href="https://supervisualmimic.github.io/">the project page</a>. The paper’s Impact Statement says these policies were tested in simulation only and are not validated for operation around people.</p>
+          </div>
+        </article>
+
+        <article class="stop" id="loop" data-page="3" data-label="Figure 2" data-query="Figure 2">
+          <header>
+            <div>
+              <p class="kicker">Figure 2 · page 3</p>
+              <h2>Three passes, one shared decoder</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>Figure 2 is the whole method. In the simulator, the motion tracker and the visual policy act in parallel through one motor decoder. Their transitions fit a terrain-aware world model. Both policies are then updated on imagined rollouts. Depth is rendered from the imagined states, and the policy gradient goes through the learned dynamics and stops before the renderer.</p>
+            <p>At deployment only the visual encoder and the shared decoder remain. The reference motion, the tracker, and the world model stay in training. Algorithm 1 on page 13 is the same loop in pseudocode. Table 4 puts 2,048 of the 4,096 imagined rollouts on each policy.</p>
+          </div>
+          <div class="board">
+            <span class="badge illustration">Illustration</span>
+            <p class="prose">A schematic of Figure 2. The counts are the paper’s (4,096 environments, half on each policy, horizon H = 32). The drawing is not the figure.</p>
+            <div class="stepper" role="group" aria-label="Training-loop steps">
+              <button type="button" data-step="0">A · Collect</button>
+              <button type="button" data-step="1">B · Fit</button>
+              <button type="button" data-step="2">C · Imagine</button>
+              <button type="button" data-step="3">Deploy</button>
+              <button type="button" id="loop-play">Play</button>
+            </div>
+            <div class="loop" id="loop-board"></div>
+            <div class="flow" id="loop-flow"></div>
+            <p class="term-note" id="loop-note"></p>
+          </div>
+        </article>
+
+        <article class="stop" id="world" data-page="3" data-label="Equation 1" data-query="Terrain-Aware Differentiable">
+          <header>
+            <div>
+              <p class="kicker">Equation 1 · page 3</p>
+              <h2>The world model reads the terrain</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>On flat ground a dynamics model can get by with the robot’s own state. Parkour contacts depend on the surfaces next to the body, so the model is conditioned on a local terrain feature φ as well as the state, the action, and the simulation context ξ. It predicts the next robot state only. The terrain feature is recomputed from that prediction, because the obstacle geometry is known.</p>
+          </div>
+          <div class="board">
+            <span class="badge reported">Equation 1, term by term</span>
+            <p class="eq">ŝ<sub>t+1</sub> = f<sub>ω</sub>( ŝ<sub>t</sub>, a<sub>t</sub>, ξ, φ(ŝ<sub>t</sub>) )</p>
+            <div class="terms" data-note="world-note">
+              <button type="button" data-note="The predicted next robot state. The network does not predict the terrain feature itself.">ŝ<sub>t+1</sub></button>
+              <button type="button" data-note="The learned dynamics. Table 4: an MLP with three hidden layers of 2,048 units, layer normalization, and GELU. The fit in that table is an 8-step autoregressive loss.">f<sub>ω</sub></button>
+              <button type="button" data-note="The state the model is currently rolling out. In imagination this is the model’s own previous prediction, so terrain features change as the predicted pose changes.">ŝ<sub>t</sub></button>
+              <button type="button" data-note="The action. Appendix A.1: 29 joint-position targets for the Unitree G1, relative to a default pose. Control is at 50 Hz.">a<sub>t</sub></button>
+              <button type="button" data-note="Simulation context: randomized foot friction, joint calibration offsets, and torso center of mass. It is an input to the world model and the critic.">ξ</button>
+              <button type="button" data-note="Terrain features at the predicted state: 4 × 48 values (Table 4), from the 48 body-centric probes in Equation 2. Given to the world model and the privileged critic, not to the visual policy.">φ(ŝ<sub>t</sub>)</button>
+            </div>
+            <p class="term-note" id="world-note">Choose a term. Equation 3 is the multi-step loss on these predictions, with horizon K. Table 4 sets that autoregressive loss to 8 steps, which is separate from the imagination horizon H = 32.</p>
+          </div>
+        </article>
+
+        <article class="stop" id="probes" data-page="4" data-label="Figure 3 and Equation 2" data-query="Figure 3|0.25 m">
+          <header>
+            <div>
+              <p class="kicker">Figure 3 and Equation 2 · page 4</p>
+              <h2>Probes on the body, not a height map</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>PHP’s height map is a grid around the root. The paper’s objection is geometric: contact-rich motion depends on how each body part sits against a nearby surface, and a height map does not represent vertical faces well. Figure 3 puts P = 48 probes at the centers of collision spheres and the endpoints of collision capsules. Each probe records a signed distance d<sub>p</sub> from the collision surface to the nearest terrain, and the surface normal n<sub>p</sub>.</p>
+            <p>The feature is four numbers per probe. The distance is scaled by ρ = 0.25 m and clipped. The normal is rotated into the root frame and multiplied by a weight that goes to zero once the surface is at the threshold or beyond. Stacking all 48 probes gives the 4P-dimensional φ(s).</p>
+          </div>
+          <div class="board">
+            <span class="badge illustration">Illustration of Equation 2</span>
+            <p class="eq">c<sub>p</sub> = clip(d<sub>p</sub> / ρ, −1, 1)</p>
+            <p class="eq">f<sub>p</sub> = [ c<sub>p</sub>, clip(1 − c<sub>p</sub>, 0, 1) · R(s)<sup>T</sup> n<sub>p</sub> ]</p>
+            <label class="slider-label" for="dist">Chosen signed distance d<sub>p</sub>. ρ stays at the paper’s 0.25 m. This is the formula, not a probe from a trial. The slider starts at 0.125 m, half of ρ, so c<sub>p</sub> = 0.5.</label>
+            <input class="slider" id="dist" type="range" min="-250" max="750" step="5" value="125" aria-valuemin="-0.25" aria-valuemax="0.75" aria-describedby="probe-readout">
+            <svg id="probe-svg" viewBox="0 0 360 120" width="100%" height="120" role="img" aria-labelledby="probe-title">
+              <title id="probe-title">Schematic of one probe. Arrow length follows the normal’s weight in Equation 2.</title>
+              <line x1="20" y1="78" x2="340" y2="78" stroke="#1c1915" stroke-width="2"/>
+              <circle id="probe-dot" cx="180" cy="78" r="7" fill="#0e6b66"/>
+              <line id="probe-normal" x1="180" y1="78" x2="180" y2="40" stroke="#c98512" stroke-width="3"/>
+              <text x="20" y="104" font-size="12" fill="#5e584e">terrain surface (schematic)</text>
+            </svg>
+            <p class="readout" id="probe-readout" aria-live="polite"></p>
+            <p class="note">The normal’s direction in the drawing is schematic. Only its length tracks clip(1 − c<sub>p</sub>, 0, 1). Negative distance is penetration, which the clip maps toward −1.</p>
+          </div>
+        </article>
+
+        <article class="stop" id="decoder" data-page="4" data-label="Equation 4" data-query="shared motor decoder">
+          <header>
+            <div>
+              <p class="kicker">Equation 4 · page 4</p>
+              <h2>Two encoders, one motor code</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>The motion tracker reads the upcoming reference g<sub>t</sub>. The visual policy reads the depth image I<sub>t</sub>, a directional command c<sub>t</sub>, and proprioceptive history h<sub>t</sub>. Both latents pass through tanh and into the same decoder D<sub>θ</sub>, together with the history. The skill lives in a shared 32-dimensional code (Table 4). At run time the visual policy never receives the reference.</p>
+          </div>
+          <div class="board">
+            <span class="badge reported">Equation 4, term by term</span>
+            <p class="eq">z<sup>m</sup><sub>t</sub> = tanh(E<sup>m</sup><sub>θ</sub>(g<sub>t</sub>))</p>
+            <p class="eq">z<sup>v</sup><sub>t</sub> = tanh(E<sup>v</sup><sub>θ</sub>(I<sub>t</sub>, c<sub>t</sub>, h<sub>t</sub>))</p>
+            <p class="eq">a<sub>t</sub> = D<sub>θ</sub>(z<sub>t</sub>, h<sub>t</sub>)</p>
+            <div class="terms">
+              <button type="button" data-note="Motion latent. The tracker is privileged: it sees the reference motion that the visual policy is scored against but never observes.">z<sup>m</sup></button>
+              <button type="button" data-note="Visual latent, from onboard signals only. Table 4’s depth encoder is three stride-2 convolutions (16, 32, 64 channels, ELU) and a linear layer to 128 features. The image is 58 × 87.">z<sup>v</sup></button>
+              <button type="button" data-note="Whichever latent is driving the robot on that rollout. Half the environments and half the imagined rollouts use each one.">z<sub>t</sub></button>
+              <button type="button" data-note="Shared motor decoder. Table 4: MLP hidden layers of 2,048, 1,024, 512, and 256, then 29 joint targets. Both policies train this same decoder.">D<sub>θ</sub></button>
+              <button type="button" data-note="Ten steps of proprioception: joint positions and velocities, base angular velocity, projected gravity, and the previous action, with sensor noise (Appendix A.1 and Table 4).">h<sub>t</sub></button>
+              <button type="button" data-note="Directional command. Appendix A.2: a 15-dimensional one-hot, three entries unused, over twelve labels such as stand, walk or run, and turns at 45°/s or 90°/s.">c<sub>t</sub></button>
+            </div>
+            <p class="term-note" id="dec-note">Choose a term.</p>
+          </div>
+        </article>
+
+        <article class="stop" id="stopgrad" data-page="4" data-label="Equation 5" data-query="stop-gradient|Decoupled depth">
+          <header>
+            <div>
+              <p class="kicker">Equation 5 · page 4</p>
+              <h2>Depth is rendered, then detached</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>Imagined states still need a camera image, from the same ray-caster used in data collection, with the camera pose from forward kinematics. Differentiating through that renderer is expensive. Following You et al. (2025), the paper treats the rendered depth as a stop-gradient. The image updates at every imagined state. The gradient that trains the policy goes through the dynamics and the proprioception, and not through the renderer.</p>
+            <p>Figure 8 on page 7 measures the time consequence on the PHP benchmark, with every variant trained for 25,000 iterations. Stopping the rendering gradient makes each iteration 2.2× faster: 1.9 versus 4.2 GPU-hours per run. The learning curve per iteration stays almost the same. Extra stops, at the visual encoder or at the probes, do not improve on that.</p>
+          </div>
+          <div class="board">
+            <span class="badge illustration">Illustration of the stop</span>
+            <p class="eq">I<sub>t</sub> = sg( R(ŝ<sub>t</sub>) )</p>
+            <svg class="sg-svg" viewBox="0 0 680 88" role="img" aria-label="Gradient path that stops at the renderer">
+              <text x="8" y="22" font-size="13" fill="#5e584e">policy gradient</text>
+              <text x="150" y="22" font-size="13" fill="#1c1915">return</text>
+              <text x="270" y="22" font-size="13" fill="#1c1915">dynamics fω</text>
+              <text x="430" y="22" font-size="13" fill="#8c3a2f">sg · renderer</text>
+              <text x="580" y="22" font-size="13" fill="#5e584e">depth</text>
+              <line x1="160" y1="48" x2="420" y2="48" stroke="#0e6b66" stroke-width="3" class="pulse"/>
+              <line x1="430" y1="36" x2="430" y2="70" stroke="#8c3a2f" stroke-width="3"/>
+              <line x1="430" y1="48" x2="640" y2="48" stroke="#c8bfb2" stroke-width="3" stroke-dasharray="4 4"/>
+            </svg>
+            <p class="note">The moving dash is a drawing of Equation 5, not a measured gradient. The green path is the backward pass the paper keeps. It stops at the renderer. Figure 9, still on page 7, is the measurement: on the same batch, the angle between gradients with and without the rendering term stays below 8°, and the magnitudes differ by at most 2.3%.</p>
+            <p><button type="button" class="jump" id="goto-fig9" style="color:#1c1915">Show Figure 9 on page 7</button></p>
+          </div>
+        </article>
+
+        <article class="stop" id="objective" data-page="4" data-label="Equation 6" data-query="imagined tracking return|Equation">
+          <header>
+            <div>
+              <p class="kicker">Equation 6 · pages 4–5</p>
+              <h2>Both policies chase the same tracking return</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>The reference never enters the visual encoder. It enters the reward. Both policies maximize the expected imagined tracking return: a discounted sum of motion-tracking rewards, cut off by the probability of still being “alive,” plus a bootstrap from a shared privileged critic. Appendix A.1 defines survival from a smooth version of the termination rule. An episode ends if root height or tilt leaves a fixed band, or if the root is more than 1 m from the reference.</p>
+          </div>
+          <div class="board">
+            <span class="badge reported">Equation 6, term by term</span>
+            <p class="eq">J(θ) = E[ Σ<sub>t=0</sub><sup>H−1</sup> γ<sup>t</sup> S<sub>t</sub> r(ŝ<sub>t+1</sub>, a<sub>t</sub>) + γ<sup>H</sup> S<sub>H</sub> V<sub>ψ</sub>(ŝ<sub>H</sub>) ]</p>
+            <div class="terms">
+              <button type="button" data-note="Imagination horizon. Table 4: H = 32 steps. Discount γ = 0.99. The world-model loss horizon is the separate 8-step fit.">H, γ</button>
+              <button type="button" data-note="Survival probability up to step t, the product of per-step continuation probabilities. It down-weights imagined steps after the robot would have fallen.">S<sub>t</sub></button>
+              <button type="button" data-note="Motion-tracking reward from BeyondMimic-style kernels on body position, orientation, and velocity, plus the root pose, with penalties on action rate and joint limits (Appendix A.1). The visual policy is scored against the reference without seeing it.">r</button>
+              <button type="button" data-note="Shared privileged critic. Table 4: MLP with hidden layers of 256 and 128, fit to λ-returns with λ = 0.95.">V<sub>ψ</sub></button>
+            </div>
+            <p class="term-note">Choose a term. The overall training objective on the next page subtracts the alignment loss from J(θ).</p>
+          </div>
+        </article>
+
+        <article class="stop" id="align" data-page="5" data-label="Equation 7" data-query="Latent alignment">
+          <header>
+            <div>
+              <p class="kicker">Equation 7 · page 5</p>
+              <h2>Pull the visual code toward the tracker</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>Latent alignment asks the visual encoder to match the tracker’s latent on the same imagined moment, while the tracker’s latent is detached. The loss is averaged over the 32-dimensional code, weighted by β, and summed over the horizon. It is applied only on visual-policy rollouts, and it updates only the visual encoder. The paper reports that this matters late in training: without it, all three seeds degrade after an initially similar start (Figure 7).</p>
+          </div>
+          <div class="board">
+            <span class="badge reported">Equation 7, term by term</span>
+            <p class="eq">L<sub>align</sub> = β Σ<sub>t=0</sub><sup>H−1</sup> (1/d) ‖ z<sup>v</sup><sub>t</sub> − sg(z<sup>m</sup><sub>t</sub>) ‖<sup>2</sup></p>
+            <div class="terms">
+              <button type="button" data-note="Table 4 sets β = 0.1. The objective actually optimized is J(θ) − L_align.">β</button>
+              <button type="button" data-note="Latent dimension. Table 4: 32, with a tanh squashing on both encoders. The 1/d factor averages the squared error across those coordinates.">d</button>
+              <button type="button" data-note="Stop-gradient on the motion latent. The tracker is the target. Alignment does not change the tracker or the shared decoder; only the visual encoder moves to match it.">sg(z<sup>m</sup>)</button>
+              <button type="button" data-note="The visual latent at the same imagined time. There is no published numeric value of this distance in the paper; the formula is the regularizer, and Figure 7 is the ablation of removing it.">z<sup>v</sup> − z<sup>m</sup></button>
+            </div>
+            <p class="term-note">Choose a term.</p>
+          </div>
+        </article>
+
+        <article class="stop" id="deploy" data-page="5" data-label="Deployment" data-query="observation latency of 3">
+          <header>
+            <div>
+              <p class="kicker">Section 3.4 and Table 4 · pages 5 and 14</p>
+              <h2>What actually runs at 50 Hz</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>The deployed policy is the visual encoder plus the motor decoder. Its inputs are a depth image, a directional command, and recent joint feedback. Reference motion is not an input. Table 4 fixes the image at 58 × 87 pixels, with depth clipped to the interval from 0.3 m to 3 m. Latency is 3 or 4 control steps, sampled per image, and the same delay is used when rendering imagined depth from an earlier predicted state.</p>
+            <p>Noise in that table: per-pixel noise and a per-episode offset, each with standard deviation 3 cm; pixel shuffling and dropout at depth edges; holes, following PHP. The camera pose is perturbed by up to 2.5 cm and 3° per episode. The robot’s own body is rendered, as capsules. Training uses Muon on the hidden-layer matrices of the MLPs and Adam on everything else, including the convolutions, at 2×10<sup>−4</sup>.</p>
+          </div>
+          <div class="board">
+            <span class="badge illustration">Illustration of the clip in Table 4</span>
+            <label class="slider-label" for="depth-raw">A raw depth you choose, in meters. The paper’s clip is [0.3, 3]. The slider is not a camera pixel.</label>
+            <input class="slider" id="depth-raw" type="range" min="0" max="400" step="1" value="120">
+            <p class="readout" id="depth-readout" aria-live="polite"></p>
+            <p><button type="button" class="jump" id="goto-table4" style="color:#1c1915">Show Table 4 on page 14</button></p>
+          </div>
+        </article>
+
+        <article class="stop" id="setup" data-page="5" data-label="Section 4.1" data-query="4,096 parallel environments">
+          <header>
+            <div>
+              <p class="kicker">Section 4.1 · page 5</p>
+              <h2>The benchmark the times refer to</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>Training is in MuJoCo Warp through mjlab. Unless the paper says otherwise, a run uses 4,096 parallel environments on one NVIDIA RTX PRO 6000 Blackwell GPU. Wall-clock time excludes policy evaluation.</p>
+            <p>The main set has 16 obstacle skills: stepping, climbing, hurdling, vaulting, jumping, and rolling, plus locomotion and multi-obstacle courses. There are 1,322 training clips (5.5 hours) and 296 held-out clips (1.3 hours), of which 185 are obstacle trials. The PHP comparison uses PHP’s five public motion datasets and scores 40 trials. A trial counts only if the robot clears every obstacle on the course and is still on its feet at the end. The policy does not see the reference during evaluation. Three seeds are the default. Figures show the mean and the min–max range; tables show the mean, with the range in brackets when they print one.</p>
+          </div>
+        </article>
+
+        <article class="stop" id="php" data-page="5" data-label="Figure 4" data-query="Figure 4|1.3">
+          <header>
+            <div>
+              <p class="kicker">Figure 4 · pages 5–6</p>
+              <h2>Forty trials, inside two GPU-hours</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>Figure 4 is the PHP comparison, and the GPU-hours include PHP’s teacher training. The figure prints “40 of 40 within 1.3–1.6 GPU-h” for this method, and it marks PHP’s teacher training at 24.9 GPU-hours and the student training at 15.9 GPU-hours. The caption says the method completes all 40 evaluation trials within two GPU-hours, matching the released PHP policy.</p>
+            <p>The reproduced baseline is PHP’s public mjlab port at its default, smaller scale, on the same GPU. Section 4.2 says that reproduction reaches about 27 successful trials after 40.8 GPU-hours of teacher and student training. The abstract’s 41 GPU-hours is the paper’s round number for that baseline. Appendix B.1 lists the five teacher runs at 4.7, 4.4, 4.6, 5.7, and 5.6 hours (locomotion, low step, high step, low climb, high climb) and the student at 16.0 hours.</p>
+          </div>
+          <div class="board">
+            <span class="badge reported">Numbers printed for Figure 4</span>
+            <div class="bars" id="php-bars"></div>
+            <p class="note src">Source: Figure 4 and Section 4.2. The released PHP policy also clears the held-out obstacle clips the appendix checks; its original training compute is not reported. The discussion continues on page 6.</p>
+            <p><button type="button" class="jump" id="goto-php-text" style="color:#1c1915">Show the 40.8 GPU-hour sentence on page 6</button></p>
+          </div>
+        </article>
+
+        <article class="stop" id="paradigms" data-page="6" data-label="Figure 5" data-query="Figure 5|166.7">
+          <header>
+            <div>
+              <p class="kicker">Figure 5 · page 6</p>
+              <h2>Single-stage analytic gradients</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>Figure 5 holds the motion data, the visual architecture, and the test fixed, and changes how the policy is trained. Two-stage runs first train a privileged tracker (4.1 GPU-hours in the figure) and then a visual student with DAgger, or with DAgger plus PPO. Single-stage PPO, model-based and model-free, never gets a reliable obstacle policy inside the budget the paper plots.</p>
+            <p>This method reaches 166.7 of 185 in 7.6 GPU-hours. Both two-stage methods are still below 130 after more than 10 GPU-hours. Appendix B.2 adds a sharper negative: under the tested settings, no checkpoint of any PPO seed completes more than 2 of the 185 trials.</p>
+          </div>
+          <div class="board">
+            <span class="badge reported">Section 4.2</span>
+            <div class="bars" id="para-bars"></div>
+            <p class="note src">The bar is the reported mean, 166.7 of 185. Table 1’s seed range for the probe-based method is [164.4, 167.9]. The text says both two-stage methods stay below 130 after more than 10 GPU-hours, and Appendix B.2 says no tested PPO checkpoint completes more than 2 of 185. Those are bounds, so they are not drawn as scores.</p>
+          </div>
+        </article>
+
+        <article class="stop" id="cost" data-page="6" data-label="Figure 6" data-query="Figure 6|1.9">
+          <header>
+            <div>
+              <p class="kicker">Figure 6 and Table 7 · pages 6 and 17</p>
+              <h2>Vision adds 127 ms, mostly in the update</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>Figure 6 compares one iteration of state-based tracking with the visual method under the same world model. Vision multiplies iteration time by 1.9×. The figure says vision adds 127 ms, and that the state-based stages stay in the total. Table 6, which the figure is built from, reports 1.401 s and 2.674 s per ten iterations for the state-based tracker and for this method.</p>
+            <p>Table 7 splits the added 127.4 ms. Depth rendering is 41.3 ms, image post-processing 19.0 ms, and visual encoding plus the policy update 67.0 ms. Of the rendering, the robot’s own body costs 33.3 ms and the terrain 8.0 ms. Most of the addition, 111.8 ms, sits in the policy update, where every imagined step renders and encodes an image.</p>
+          </div>
+          <div class="board">
+            <span class="badge reported">Table 7</span>
+            <div class="choices" id="cost-choices" role="group" aria-label="Which Table 7 column to plot">
+              <button type="button" data-cost="total" aria-pressed="true">Total added</button>
+              <button type="button" data-cost="policy">Policy update</button>
+              <button type="button" data-cost="data">Data collection</button>
+            </div>
+            <div class="bars" id="cost-bars"></div>
+            <p class="note src" id="cost-note"></p>
+          </div>
+        </article>
+
+        <article class="stop" id="terrain" data-page="6" data-label="Table 1" data-query="Table 1">
+          <header>
+            <div>
+              <p class="kicker">Table 1 · page 6</p>
+              <h2>The world model is where terrain matters</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>Table 1 swaps the terrain representation and reports the main-benchmark score out of 185, plus the world model’s open-loop root-position error after 8 steps. A height map in the critic leaves the error essentially unchanged (0.20 cm open, 0.35 cm in contact) and the score inside the seed range of the probe model. A height map inside the world model raises contact error from 0.37 cm to 0.58 cm, which the text calls 1.6×, and lowers the score to 155.8. With no terrain input to the world model, contact error is 1.10 cm, which the text says triples, and the score falls to 67.0. The policy then fails on most of the benchmark.</p>
+          </div>
+          <div class="board">
+            <span class="badge reported">Table 1</span>
+            <div class="choices" id="terrain-choices">
+              <button type="button" data-metric="score" aria-pressed="true">Score out of 185</button>
+              <button type="button" data-metric="contact">Contact error (cm)</button>
+              <button type="button" data-metric="open">No-contact error (cm)</button>
+            </div>
+            <div class="bars" id="terrain-bars"></div>
+            <p class="note src">Means over three seeds. Brackets are the min–max score range printed in Table 1. Whiskers use those same endpoints. Section C.5 repeats the prediction study at 1, 8, and 32 steps.</p>
+          </div>
+        </article>
+
+        <article class="stop" id="joint" data-page="7" data-label="Figure 7" data-query="Figure 7|1.7">
+          <header>
+            <div>
+              <p class="kicker">Figure 7 · page 7</p>
+              <h2>The tracker speeds vision up, and steadies it</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>Figure 7 removes the tracker, and then removes only the alignment loss. The visual policy alone still learns most skills. Joint training reaches 150 successful trials about 1.7× faster, because tracker rollouts do not render depth. On the figure, 5.0 h is marked on the joint-training curve and 8.3 h on the visual-policy-only curve, at that 150-trial line. The caption says those times are when the mean first reaches 150 successful trials.</p>
+            <p>The hard slice is six held-out courses, each a 35 cm jump chained with another obstacle such as a vault, a hurdle, or the 1.34 m wall. The method finishes about four of the six; neither ablation averages more than two at any point. On the high roll specifically, all three joint-training seeds clear at least 15 of the 19 trials. Without the tracker, one seed clears 15 and the other two clear none. Dropping alignment leaves early learning similar and then hurts every seed.</p>
+          </div>
+        </article>
+
+        <article class="stop" id="muon" data-page="8" data-label="Figure 10" data-query="Figure 10|Muon">
+          <header>
+            <div>
+              <p class="kicker">Figure 10 · page 8</p>
+              <h2>Muon carries over from state-based tracking</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>Figure 10 compares Muon with Adam on the PHP benchmark. Adam needs approximately 1.6–2.2× as many iterations to reach a comparable imagined reward. Putting Muon on the convolutional layers of the visual encoder as well does not yield a noticeable further gain. The curves pool four runs of the method, three with Muon on the visual encoder, and six of Adam, one of which was trained for 15,000 iterations. Iteration time barely changes.</p>
+          </div>
+        </article>
+
+        <article class="stop" id="commands" data-page="8" data-label="Figure 11" data-query="Figure 11|about 5%">
+          <header>
+            <div>
+              <p class="kicker">Figure 11 and Table 14 · pages 8 and 22</p>
+              <h2>Commands, with no velocity reward</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>Nothing in the reward asks the policy to track a speed. The command is a gait and a direction. Figure 11 shows the response at the moment the command changes: walking to running, and walking straight into a left turn. Dashed lines are the command’s nominal value in the reference motions. Section 4.4 summarizes the steady-state speed error as about 5%, and the settling time as about 0.85 s.</p>
+            <p>Table 15 is the seed-level version of that summary. Mean speed error is 3.7%, 3.8%, and 6.3% of nominal across the three seeds; median response time is 0.82 s, 0.85 s, and 0.85 s. The reference motions themselves take 0.92 s under the same definition. The largest lag versus the references is stand-to-run: 1.3–1.7 s for the policies, 1.1 s for the references. Table 14 is every moving command.</p>
+          </div>
+          <div class="board">
+            <span class="badge reported">Table 14</span>
+            <label class="slider-label" for="command">Command. Speeds are m/s. Turn rate is degrees per second, positive to the left. “Ours” is the range over three seeds.</label>
+            <select id="command"></select>
+            <div class="bars" id="command-bars"></div>
+            <p class="readout" id="command-readout"></p>
+            <p><button type="button" class="jump" id="goto-table14" style="color:#1c1915">Show Table 14 on page 22</button></p>
+          </div>
+        </article>
+
+        <article class="stop" id="transfer" data-page="8" data-label="Table 2" data-query="Table 2|zero-shot">
+          <header>
+            <div>
+              <p class="kicker">Figure 12 and Table 2 · page 8</p>
+              <h2>The same checkpoint, three other simulators</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>Figure 12 is one obstacle crossed by the exported policy in MuJoCo, Isaac Sim, and Genesis. Table 2 counts successful trials with no fine-tuning. The training simulator, MuJoCo Warp, scores 173 of 185 on the exported seed: 83 of 83 single-obstacle clips and 90 of 102 courses. Appendix C.8 identifies that seed as the best of the three (the others score 162 and 165 on the time-based schedule).</p>
+            <p>The transfer rows are means of three repeats. The table prints the second row as “MuJoCo C” (165.7 / 80.3 / 85.3). Section 4.4 and Appendix C.8 describe that target as MuJoCo, specifically MuJoCo 3.16 on the CPU. Genesis scores 157.3 and Isaac Sim 138.3. Switching those two to their native cameras, in Appendix C.8, changes the success rate by less than two percentage points (Genesis 154.3, Isaac Sim 135.0), and both confidence intervals include zero.</p>
+          </div>
+          <div class="board">
+            <span class="badge reported">Table 2</span>
+            <div class="choices" id="sim-choices">
+              <button type="button" data-split="all" aria-pressed="true">All 185</button>
+              <button type="button" data-split="single">Single obstacle, 83</button>
+              <button type="button" data-split="courses">Courses, 102</button>
+            </div>
+            <div class="bars" id="sim-bars"></div>
+            <p class="note src">Warp is one evaluation of the exported seed. The other three cells are means over three repeats. Appendix C.8 uses the same analytic depth renderer for the Table 2 numbers.</p>
+          </div>
+        </article>
+
+        <article class="stop" id="close" data-page="8" data-label="Conclusion" data-query="Conclusion">
+          <header>
+            <div>
+              <p class="kicker">Conclusion · page 8</p>
+              <h2>What the paper is willing to claim</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>The conclusion ties the three design choices together: a terrain-aware differentiable world model, joint training of a tracker and a visual policy through one decoder, and depth rendering detached from the policy gradient. Those choices are what make a visual parkour policy fit in hours on one GPU. The learned policy generalizes to unseen terrain, follows commands without a separate motion generator, and transfers zero-shot across simulators.</p>
+            <p>The Impact Statement on the same page bounds the claim. The policies were tested in simulation only and are not validated around people. Lower training cost is the stated reason the work matters for groups without a large cluster, and an agile humanoid can cause physical harm if it fails or is misused.</p>
+          </div>
+          <p class="note" style="margin-top:1rem">Layout idea: Paper Tour by Nikolas Rauscher, MIT License, <a href="https://github.com/nikolas-rauscher/paper-tour">github.com/nikolas-rauscher/paper-tour</a>. This page keeps the side-by-side reading, the source highlight, and the term-by-term formulas and adjustable plots. It does not include Paper Tour’s uploader, accounts, narration service, or model API. PDF rendering uses PDF.js (Apache-2.0, Mozilla), stored under <code>vendor/</code>.</p>
+          <p class="note">License of the paper: the PDF metadata names <a href="http://arxiv.org/licenses/nonexclusive-distrib/1.0/">arXiv’s non-exclusive distribution license</a>. That license does not grant republication, so this site streams <a href="https://arxiv.org/pdf/2612.23596">arxiv.org/pdf/2612.23596</a> and does not commit the file. The project repository is Apache-2.0 for the software; its NOTICE does not separately relicense the paper PDF. Code and the project video stay on their official URLs.</p>
+        </article>
+
+        <div class="nextbar">
+          <button type="button" id="prev-stop">Previous</button>
+          <button type="button" id="next-stop">Next</button>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script src="vendor/pdf.min.js"></script>
+  <script>
+(function () {
+  "use strict";
+  const PDF_URL = "https://arxiv.org/pdf/2612.23596";
+  const workerSrc = new URL("vendor/pdf.worker.min.js", window.location.href).href;
+  const stops = Array.from(document.querySelectorAll(".stop"));
+  const toc = document.getElementById("toc");
+  const statusEl = document.getElementById("pdf-status");
+  const canvas = document.getElementById("pdf-canvas");
+  const highlights = document.getElementById("highlights");
+  const ring = document.getElementById("page-ring");
+  const stage = document.getElementById("stage");
+  const pageInput = document.getElementById("page-input");
+  const pageCountEl = document.getElementById("page-count");
+  const pageLabel = document.getElementById("page-label");
+  const followBtn = document.getElementById("follow-btn");
+  const ctx = canvas.getContext("2d", { alpha: false });
+  const buffer = document.createElement("canvas");
+  const bufferCtx = buffer.getContext("2d", { alpha: false });
+
+  let pdfDoc = null;
+  let followTimer = 0;
+  let follow = true;
+  let pin = null;
+  let renderGen = 0;
+  let renderTask = null;
+  let currentPage = 1;
+  let loopTimer = null;
+  let loopStep = 0;
+
+  const LOOP = [
+    { title: "A · Collect", body: "4,096 simulated robots. Half use depth, a command, and proprioception. Half follow the reference. One decoder produces both actions." },
+    { title: "B · Fit", body: "The shared world model trains on the replay buffer. An 8-step state loss. Terrain features are recomputed from the predicted pose." },
+    { title: "C · Imagine", body: "H = 32 steps from stored states, again split in half. Depth is rendered and then stop-gradient. The return trains both encoders and the decoder." },
+    { title: "Deploy", body: "Only the visual encoder and the decoder remain, at 50 Hz. No reference clip, no tracker, and no world model on the robot." }
+  ];
+
+  const TERRAIN = [
+    { name: "Body-centric probes", score: 166.7, lo: 164.4, hi: 167.9, open: 0.21, contact: 0.37, ours: true },
+    { name: "Height map in the critic", score: 163.4, lo: 162.1, hi: 165.8, open: 0.20, contact: 0.35 },
+    { name: "Height map in the world model", score: 155.8, lo: 154.1, hi: 157.2, open: 0.26, contact: 0.58 },
+    { name: "No terrain in the world model", score: 67.0, lo: 61.8, hi: 69.9, open: 0.30, contact: 1.10 }
+  ];
+
+  const SIMS = [
+    { name: "MuJoCo Warp (training)", all: "173", single: "83", courses: "90", ours: true },
+    { name: "MuJoCo C", all: "165.7", single: "80.3", courses: "85.3" },
+    { name: "Genesis", all: "157.3", single: "80.0", courses: "77.3" },
+    { name: "Isaac Sim", all: "138.3", single: "72.3", courses: "66.0" }
+  ];
+
+  const COST = {
+    total: { max: 127.4, note: "Table 7, total added milliseconds per iteration. The paper’s total is 127.4 ms. Sub-rows (body 33.3 of the 41.3 rendering ms; the CNN 49.8 of the 67.0 encoding ms) are parts of these bars, not extra time.", rows: [
+      { name: "Depth rendering", value: 41.3 },
+      { name: "Image post-processing", value: 19.0 },
+      { name: "Encoding and policy update", value: 67.0 }
+    ]},
+    policy: { max: 111.8, note: "Table 7, policy-update column. These three bars are the added time inside the update. The column total printed in the table is 111.8 ms.", rows: [
+      { name: "Depth rendering", value: 31.9 },
+      { name: "Image post-processing", value: 16.2 },
+      { name: "Encoding and policy update", value: 63.8 }
+    ]},
+    data: { max: 15.5, note: "Table 7, data-collection column. The column total printed in the table is 15.5 ms. World-model fitting is unchanged and is not in this added-time table.", rows: [
+      { name: "Depth rendering", value: 9.5 },
+      { name: "Image post-processing", value: 2.8 },
+      { name: "Encoding and policy update", value: 3.2 }
+    ]}
+  };
+
+  const COMMANDS = [
+    { id: "wf", name: "Walk forward", speed: ["0.87", "0.85–0.88", "0.67"], turn: ["0", "−2 to 0", "−4"], speedN: [0.87, 0.85, 0.88, 0.67], turnN: [0, -2, 0, -4] },
+    { id: "wl45", name: "Walk left 45°/s", speed: ["0.82", "0.84–0.86", "0.74"], turn: ["45", "41 to 47", "42"], speedN: [0.82, 0.84, 0.86, 0.74], turnN: [45, 41, 47, 42] },
+    { id: "wl90", name: "Walk left 90°/s", speed: ["0.84", "0.82–0.98", "0.91"], turn: ["84", "86 to 94", "91"], speedN: [0.84, 0.82, 0.98, 0.91], turnN: [84, 86, 94, 91] },
+    { id: "wr45", name: "Walk right 45°/s", speed: ["0.82", "0.77–0.88", "0.76"], turn: ["−44", "−43 to −28", "−42"], speedN: [0.82, 0.77, 0.88, 0.76], turnN: [-44, -43, -28, -42] },
+    { id: "wr90", name: "Walk right 90°/s", speed: ["0.82", "0.84–0.95", "0.90"], turn: ["−84", "−98 to −85", "−93"], speedN: [0.82, 0.84, 0.95, 0.90], turnN: [-84, -98, -85, -93] },
+    { id: "rf", name: "Run forward", speed: ["2.09", "2.15–2.30", "2.09"], turn: ["0", "−1 to 0", "−1"], speedN: [2.09, 2.15, 2.30, 2.09], turnN: [0, -1, 0, -1] },
+    { id: "rl45", name: "Run left 45°/s", speed: ["2.03", "2.04–2.11", "1.90"], turn: ["38", "43 to 49", "43"], speedN: [2.03, 2.04, 2.11, 1.90], turnN: [38, 43, 49, 43] },
+    { id: "rl90", name: "Run left 90°/s", speed: ["1.70", "1.69–1.79", "1.72"], turn: ["89", "89 to 92", "92"], speedN: [1.70, 1.69, 1.79, 1.72], turnN: [89, 89, 92, 92] },
+    { id: "rr45", name: "Run right 45°/s", speed: ["2.03", "2.03–2.10", "2.01"], turn: ["−40", "−48 to −44", "−41"], speedN: [2.03, 2.03, 2.10, 2.01], turnN: [-40, -48, -44, -41] },
+    { id: "rr90", name: "Run right 90°/s", speed: ["1.70", "1.56–1.75", "1.57"], turn: ["−89", "−90 to −88", "−91"], speedN: [1.70, 1.56, 1.75, 1.57], turnN: [-89, -90, -88, -91] }
+  ];
+
+  function clip(x, a, b) { return Math.min(b, Math.max(a, x)); }
+
+  function renderBars(host, rows, max) {
+    host.replaceChildren();
+    rows.forEach((row) => {
+      const line = document.createElement("div");
+      line.className = "bar-row";
+      const name = document.createElement("span");
+      name.textContent = row.name;
+      const track = document.createElement("div");
+      track.className = "track";
+      const fill = document.createElement("div");
+      fill.className = "fill" + (row.ours ? " ours" : "");
+      const pct = max > 0 ? Math.max(0, Math.min(100, (row.value / max) * 100)) : 0;
+      fill.style.width = pct + "%";
+      track.appendChild(fill);
+      if (row.lo != null && row.hi != null) {
+        const whisk = document.createElement("div");
+        whisk.className = "whisker";
+        const left = (row.lo / max) * 100;
+        const right = (row.hi / max) * 100;
+        whisk.style.left = left + "%";
+        whisk.style.width = Math.max(0, right - left) + "%";
+        track.appendChild(whisk);
+      }
+      const num = document.createElement("span");
+      num.className = "num";
+      num.textContent = row.text;
+      line.append(name, track, num);
+      host.appendChild(line);
+    });
+  }
+
+  function paintPhp() {
+    renderBars(document.getElementById("php-bars"), [
+      { name: "This method", value: 40, text: "40 of 40", ours: true },
+      { name: "Reproduced PHP", value: 27, text: "about 27 of 40" }
+    ], 40);
+  }
+
+  function paintParadigms() {
+    renderBars(document.getElementById("para-bars"), [
+      { name: "This method at 7.6 GPU-hours", value: 166.7, text: "166.7 / 185", ours: true }
+    ], 185);
+  }
+
+  function paintCost(which) {
+    const spec = COST[which];
+    renderBars(document.getElementById("cost-bars"), spec.rows.map((row) => ({
+      name: row.name,
+      value: row.value,
+      text: String(row.value) + " ms",
+      ours: true
+    })), spec.max);
+    document.getElementById("cost-note").textContent = spec.note;
+  }
+
+  function paintTerrain(metric) {
+    const max = metric === "score" ? 185 : 1.2;
+    const rows = TERRAIN.map((row) => {
+      if (metric === "score") {
+        return { name: row.name, value: row.score, lo: row.lo, hi: row.hi, ours: row.ours, text: row.score.toFixed(1) + " [" + row.lo.toFixed(1) + ", " + row.hi.toFixed(1) + "]" };
+      }
+      const value = metric === "contact" ? row.contact : row.open;
+      return { name: row.name, value: value, ours: row.ours, text: value.toFixed(2) + " cm" };
+    });
+    renderBars(document.getElementById("terrain-bars"), rows, max);
+  }
+
+  function paintSims(split) {
+    const max = split === "single" ? 83 : split === "courses" ? 102 : 185;
+    renderBars(document.getElementById("sim-bars"), SIMS.map((row) => ({
+      name: row.name,
+      value: Number(row[split]),
+      text: row[split],
+      ours: row.ours
+    })), max);
+  }
+
+  function rangeBar(host, label, lo, hi, mark, mark2, min, max, unit, loText, hiText, markText, mark2Text) {
+    const row = document.createElement("div");
+    row.className = "bar-row";
+    const name = document.createElement("span");
+    name.textContent = label;
+    const track = document.createElement("div");
+    track.className = "track";
+    const span = max - min;
+    const whisk = document.createElement("div");
+    whisk.className = "whisker";
+    const left = ((lo - min) / span) * 100;
+    const width = ((hi - lo) / span) * 100;
+    whisk.style.left = left + "%";
+    whisk.style.width = Math.max(0.8, width) + "%";
+    track.appendChild(whisk);
+    function tick(value, title) {
+      const t = document.createElement("div");
+      t.style.position = "absolute";
+      t.style.top = "-3px";
+      t.style.width = "2px";
+      t.style.height = "calc(100% + 6px)";
+      t.style.background = "#0e6b66";
+      t.style.left = (((value - min) / span) * 100) + "%";
+      t.title = title;
+      track.appendChild(t);
+    }
+    tick(mark, markText);
+    const t2 = document.createElement("div");
+    t2.style.position = "absolute";
+    t2.style.top = "-3px";
+    t2.style.width = "2px";
+    t2.style.height = "calc(100% + 6px)";
+    t2.style.background = "#8c3a2f";
+    t2.style.left = (((mark2 - min) / span) * 100) + "%";
+    t2.title = mark2Text;
+    track.appendChild(t2);
+    const num = document.createElement("span");
+    num.className = "num";
+    num.textContent = "ours " + loText;
+    row.append(name, track, num);
+    host.appendChild(row);
+  }
+
+  function zoomAxis(values, pad) {
+    let lo = Math.min.apply(null, values);
+    let hi = Math.max.apply(null, values);
+    if (hi - lo < pad) {
+      const mid = (lo + hi) / 2;
+      return [mid - pad, mid + pad];
+    }
+    return [lo - pad, hi + pad];
+  }
+
+  function paintCommand() {
+    const cmd = COMMANDS.find((item) => item.id === document.getElementById("command").value) || COMMANDS[0];
+    const host = document.getElementById("command-bars");
+    host.replaceChildren();
+    const speedAxis = zoomAxis(cmd.speedN, 0.05);
+    const turnAxis = zoomAxis(cmd.turnN, 4);
+    rangeBar(host, "Forward speed (m/s)", cmd.speedN[1], cmd.speedN[2], cmd.speedN[0], cmd.speedN[3], speedAxis[0], speedAxis[1], "m/s", cmd.speed[1], cmd.speed[1], "reference", "PHP");
+    rangeBar(host, "Turn rate (°/s)", cmd.turnN[1], cmd.turnN[2], cmd.turnN[0], cmd.turnN[3], turnAxis[0], turnAxis[1], "deg/s", cmd.turn[1], cmd.turn[1], "reference", "PHP");
+    document.getElementById("command-readout").textContent =
+      cmd.name + ". Reference speed " + cmd.speed[0] + " m/s, this method " + cmd.speed[1] + ", released PHP policy " + cmd.speed[2] + ". Reference turn " + cmd.turn[0] + " °/s, this method " + cmd.turn[1] + ", PHP " + cmd.turn[2] + ". Teal ticks are the reference median. Red ticks are the released PHP policy. The whisker is this method’s range over three seeds. Each track is zoomed to that command; the printed numbers are the table.";
+  }
+
+  function paintProbe() {
+    const d = Number(document.getElementById("dist").value) / 1000;
+    const rho = 0.25;
+    const c = clip(d / rho, -1, 1);
+    const w = clip(1 - c, 0, 1);
+    const dot = document.getElementById("probe-dot");
+    const normal = document.getElementById("probe-normal");
+    const y = 78 - d * 90;
+    const clampedY = Math.max(18, Math.min(110, y));
+    dot.setAttribute("cy", String(clampedY));
+    const tip = clampedY - w * 48;
+    normal.setAttribute("y1", String(clampedY));
+    normal.setAttribute("y2", String(tip));
+    document.getElementById("probe-readout").textContent =
+      "d_p = " + d.toFixed(3) + " m, ρ = 0.25 m. Equation 2 gives c_p = " + c.toFixed(2) + " and a normal weight of " + w.toFixed(2) + ". Both are the formula at this chosen distance.";
+  }
+
+  function paintDepth() {
+    const raw = Number(document.getElementById("depth-raw").value) / 100;
+    const clipped = clip(raw, 0.3, 3);
+    document.getElementById("depth-readout").textContent =
+      "Chosen raw depth " + raw.toFixed(2) + " m. Table 4 clips depth to [0.3, 3] m, so the value the policy would see under that rule is " + clipped.toFixed(2) + " m.";
+  }
+
+  function paintLoop(step) {
+    loopStep = step;
+    const host = document.getElementById("loop-board");
+    host.replaceChildren();
+    LOOP.forEach((phase, index) => {
+      const el = document.createElement("div");
+      el.className = "phase" + (index === step ? " on" : "");
+      const title = document.createElement("strong");
+      title.textContent = phase.title;
+      el.appendChild(title);
+      el.append(phase.body);
+      host.appendChild(el);
+    });
+    document.querySelectorAll(".stepper button[data-step]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(Number(button.dataset.step) === step));
+    });
+    document.getElementById("loop-flow").classList.toggle("run", step < 3);
+    document.getElementById("loop-note").textContent = LOOP[step].body + " Illustration only. Figure 2 is the paper’s diagram.";
+  }
+
+  function queriesOf(stop) {
+    return (stop.dataset.query || "").split("|").filter(Boolean);
+  }
+
+  function setActive(stop) {
+    stops.forEach((item) => item.classList.toggle("active", item === stop));
+    toc.querySelectorAll("button").forEach((button, index) => {
+      button.classList.toggle("on", stops[index] === stop);
+    });
+    const index = stops.indexOf(stop);
+    const next = document.getElementById("next-stop");
+    const prev = document.getElementById("prev-stop");
+    next.disabled = index >= stops.length - 1;
+    prev.disabled = index <= 0;
+    next.textContent = index < stops.length - 1 ? "Next · " + stops[index + 1].querySelector("h2").textContent : "End of the tour";
+    prev.textContent = "Previous";
+  }
+
+  function focusStop(stop) {
+    pin = stop;
+    follow = true;
+    paintFollow();
+    setActive(stop);
+    stop.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    showPaper(Number(stop.dataset.page), stop.dataset.label, queriesOf(stop));
+    window.setTimeout(() => { if (pin === stop) pin = null; }, 900);
+  }
+
+  function paintFollow() {
+    followBtn.textContent = follow ? "Following the tour" : "Follow the tour";
+    followBtn.classList.toggle("follow-off", !follow);
+  }
+
+  function highlight(items, viewport, queries) {
+    highlights.replaceChildren();
+    if (!queries || !queries.length) return;
+    let norm = "";
+    const map = [];
+    items.forEach((item, index) => {
+      if (!item.str) return;
+      const piece = item.str.toLowerCase().replace(/\u00ad/g, "");
+      for (const ch of piece) {
+        if (/\s/.test(ch)) {
+          if (!norm.endsWith(" ")) {
+            norm += " ";
+            map.push(index);
+          }
+        } else {
+          norm += ch;
+          map.push(index);
+        }
+      }
+      if (norm && !norm.endsWith(" ")) {
+        norm += " ";
+        map.push(index);
+      }
+    });
+    let found = null;
+    for (const query of queries) {
+      const needle = query.toLowerCase().replace(/\s+/g, " ").trim();
+      const at = norm.indexOf(needle);
+      if (at < 0) continue;
+      found = { at: at, end: at + needle.length };
+      break;
+    }
+    if (!found) return;
+    const seen = new Set();
+    let first = null;
+    for (let i = found.at; i < found.end && i < map.length; i++) seen.add(map[i]);
+    seen.forEach((index) => {
+      const item = items[index];
+      const tx = pdfjsLib.Util.transform(viewport.transform, item.transform);
+      const fontHeight = Math.hypot(tx[2], tx[3]) || 10;
+      const mark = document.createElement("div");
+      mark.className = "hl";
+      mark.style.left = tx[4] + "px";
+      mark.style.top = (tx[5] - fontHeight) + "px";
+      const itemWidth = (item.width || 0) * viewport.scale;
+      mark.style.width = Math.max(4, itemWidth) + "px";
+      mark.style.height = (fontHeight * 1.15) + "px";
+      highlights.appendChild(mark);
+      if (!first) first = mark;
+    });
+    if (first) {
+      const sheet = document.getElementById("sheet");
+      const maxScroll = Math.max(0, sheet.offsetHeight - stage.clientHeight + 8);
+      const target = Math.min(maxScroll, Math.max(0, first.offsetTop - 36));
+      const viewTop = stage.scrollTop;
+      const viewBottom = viewTop + stage.clientHeight;
+      if (first.offsetTop < viewTop + 12 || first.offsetTop > viewBottom - 48) {
+        stage.scrollTo({ top: target, behavior: "auto" });
+      }
+    }
+  }
+
+  async function renderPage(pageNumber, label, queries) {
+    if (!pdfDoc) return null;
+    const page = Math.min(pdfDoc.numPages, Math.max(1, pageNumber));
+    const gen = ++renderGen;
+    currentPage = page;
+    pageInput.value = String(page);
+    pageLabel.textContent = label || ("Page " + page);
+    const pdfPage = await pdfDoc.getPage(page);
+    if (gen !== renderGen) return;
+    const base = pdfPage.getViewport({ scale: 1 });
+    const scale = Math.max(0.6, (stage.clientWidth - 28) / base.width);
+    const viewport = pdfPage.getViewport({ scale: scale });
+    const outputScale = Math.min(window.devicePixelRatio || 1, 2);
+    const cssWidth = Math.floor(viewport.width) + "px";
+    const cssHeight = Math.floor(viewport.height) + "px";
+    buffer.width = Math.floor(viewport.width * outputScale);
+    buffer.height = Math.floor(viewport.height * outputScale);
+    if (renderTask) {
+      renderTask.cancel();
+      renderTask = null;
+    }
+    renderTask = pdfPage.render({
+      canvasContext: bufferCtx,
+      viewport: viewport,
+      transform: outputScale !== 1 ? [outputScale, 0, 0, outputScale, 0, 0] : null
+    });
+    try {
+      await renderTask.promise;
+    } catch (err) {
+      if (err && err.name === "RenderingCancelledException") return;
+      throw err;
+    }
+    if (gen !== renderGen) return;
+    canvas.width = buffer.width;
+    canvas.height = buffer.height;
+    canvas.style.width = cssWidth;
+    canvas.style.height = cssHeight;
+    highlights.style.width = cssWidth;
+    highlights.style.height = cssHeight;
+    ctx.drawImage(buffer, 0, 0);
+    const text = await pdfPage.getTextContent();
+    if (gen !== renderGen) return;
+    highlight(text.items, viewport, queries || []);
+    ring.classList.add("on");
+    canvas.setAttribute("aria-label", "Page " + page + " of " + pdfDoc.numPages + (label ? ", " + label : ""));
+    statusEl.textContent = "";
+  }
+
+  function showPaper(page, label, queries) {
+    window.clearTimeout(followTimer);
+    Promise.resolve(renderPage(page, label, queries)).catch((err) => {
+      if (err && err.name === "RenderingCancelledException") return;
+      statusEl.textContent = "Could not draw that page. " + (err && err.message ? err.message : "");
+    });
+  }
+
+  function queuePaper(page, label, queries) {
+    window.clearTimeout(followTimer);
+    followTimer = window.setTimeout(() => showPaper(page, label, queries), 220);
+  }
+
+  function stepPage(delta) {
+    follow = false;
+    paintFollow();
+    showPaper(currentPage + delta, "Page " + (currentPage + delta), []);
+  }
+
+  function wireTerms(root) {
+    root.querySelectorAll(".terms").forEach((group) => {
+      const note = document.getElementById(group.dataset.note) || group.parentElement.querySelector(".term-note");
+      group.querySelectorAll("button").forEach((button) => {
+        button.addEventListener("click", () => {
+          group.querySelectorAll("button").forEach((other) => other.setAttribute("aria-pressed", "false"));
+          button.setAttribute("aria-pressed", "true");
+          if (note) note.textContent = button.dataset.note || "";
+        });
+      });
+    });
+  }
+
+  function buildToc() {
+    stops.forEach((stop) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = stop.querySelector("h2").textContent;
+      button.addEventListener("click", () => focusStop(stop));
+      toc.appendChild(button);
+    });
+  }
+
+  function bindStatic() {
+    paintPhp();
+    paintParadigms();
+    paintCost("total");
+    paintTerrain("score");
+    paintSims("all");
+    paintLoop(0);
+    paintProbe();
+    paintDepth();
+    const select = document.getElementById("command");
+    COMMANDS.forEach((cmd) => {
+      const option = document.createElement("option");
+      option.value = cmd.id;
+      option.textContent = cmd.name;
+      select.appendChild(option);
+    });
+    paintCommand();
+    wireTerms(document);
+    buildToc();
+    setActive(stops[0]);
+  }
+
+  document.getElementById("dist").addEventListener("input", paintProbe);
+  document.getElementById("depth-raw").addEventListener("input", paintDepth);
+  document.getElementById("command").addEventListener("change", paintCommand);
+  document.getElementById("terrain-choices").addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    document.querySelectorAll("#terrain-choices button").forEach((item) => item.setAttribute("aria-pressed", "false"));
+    button.setAttribute("aria-pressed", "true");
+    paintTerrain(button.dataset.metric);
+  });
+  document.getElementById("sim-choices").addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    document.querySelectorAll("#sim-choices button").forEach((item) => item.setAttribute("aria-pressed", "false"));
+    button.setAttribute("aria-pressed", "true");
+    paintSims(button.dataset.split);
+  });
+  document.getElementById("cost-choices").addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    document.querySelectorAll("#cost-choices button").forEach((item) => item.setAttribute("aria-pressed", "false"));
+    button.setAttribute("aria-pressed", "true");
+    paintCost(button.dataset.cost);
+  });
+  document.querySelectorAll(".stepper button[data-step]").forEach((button) => {
+    button.addEventListener("click", () => {
+      window.clearInterval(loopTimer);
+      loopTimer = null;
+      document.getElementById("loop-play").textContent = "Play";
+      paintLoop(Number(button.dataset.step));
+    });
+  });
+  document.getElementById("loop-play").addEventListener("click", () => {
+    if (loopTimer) {
+      window.clearInterval(loopTimer);
+      loopTimer = null;
+      document.getElementById("loop-play").textContent = "Play";
+      return;
+    }
+    document.getElementById("loop-play").textContent = "Pause";
+    loopTimer = window.setInterval(() => {
+      paintLoop((loopStep + 1) % LOOP.length);
+    }, 2200);
+  });
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.getElementById("loop-play").hidden = true;
+  }
+
+  stops.forEach((stop) => {
+    stop.querySelector(".jump").addEventListener("click", () => focusStop(stop));
+  });
+  document.getElementById("goto-fig9").addEventListener("click", () => {
+    follow = true;
+    paintFollow();
+    showPaper(7, "Figure 9", ["Figure 9", "below 8"]);
+  });
+  document.getElementById("goto-table4").addEventListener("click", () => {
+    follow = true;
+    paintFollow();
+    showPaper(14, "Table 4", ["Table 4", "58"]);
+  });
+  document.getElementById("goto-php-text").addEventListener("click", () => {
+    follow = true;
+    paintFollow();
+    showPaper(6, "Section 4.2", ["40.8", "about 27"]);
+  });
+  document.getElementById("goto-table14").addEventListener("click", () => {
+    follow = true;
+    paintFollow();
+    showPaper(22, "Table 14", ["Table 14", "Walk forward"]);
+  });
+  document.getElementById("prev-page").addEventListener("click", () => stepPage(-1));
+  document.getElementById("next-page").addEventListener("click", () => stepPage(1));
+  pageInput.addEventListener("change", () => {
+    follow = false;
+    paintFollow();
+    showPaper(Number(pageInput.value), "Page " + pageInput.value, []);
+  });
+  followBtn.addEventListener("click", () => {
+    follow = !follow;
+    paintFollow();
+    if (follow) {
+      const active = document.querySelector(".stop.active") || stops[0];
+      showPaper(Number(active.dataset.page), active.dataset.label, queriesOf(active));
+    }
+  });
+  document.getElementById("next-stop").addEventListener("click", () => {
+    const index = stops.findIndex((stop) => stop.classList.contains("active"));
+    if (index >= 0 && index < stops.length - 1) focusStop(stops[index + 1]);
+  });
+  document.getElementById("prev-stop").addEventListener("click", () => {
+    const index = stops.findIndex((stop) => stop.classList.contains("active"));
+    if (index > 0) focusStop(stops[index - 1]);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.target.closest("input, select, textarea, video, button")) return;
+    if (event.key === "ArrowRight") { event.preventDefault(); stepPage(1); }
+    if (event.key === "ArrowLeft") { event.preventDefault(); stepPage(-1); }
+  });
+
+  const observer = new IntersectionObserver((entries) => {
+    if (!follow || pin) return;
+    const visible = entries
+      .filter((entry) => entry.isIntersecting)
+      .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+    if (!visible) return;
+    const stop = visible.target;
+    if (stop.classList.contains("active")) return;
+    setActive(stop);
+    queuePaper(Number(stop.dataset.page), stop.dataset.label, queriesOf(stop));
+  }, { root: document.getElementById("tour"), threshold: [0.45, 0.7] });
+  stops.forEach((stop) => observer.observe(stop));
+
+  document.querySelector("video").addEventListener("error", () => {
+    statusEl.textContent = statusEl.textContent;
+    const note = document.querySelector("video").nextElementSibling;
+    if (note) note.textContent = "The project video did not load from supervisualmimic.github.io. Open the project page for the same clip. Figure 1 is still the paper’s still.";
+  });
+
+  bindStatic();
+  paintFollow();
+
+  if (!window.pdfjsLib) {
+    statusEl.textContent = "PDF.js did not load. Open the PDF directly: " + PDF_URL;
+  } else {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = workerSrc;
+    const task = pdfjsLib.getDocument({ url: PDF_URL, withCredentials: false });
+    task.onProgress = (progress) => {
+      if (progress.total) {
+        statusEl.textContent = "Loading the PDF from arXiv… " + Math.min(100, Math.round((progress.loaded / progress.total) * 100)) + "%";
+      }
+    };
+    task.promise.then((doc) => {
+      pdfDoc = doc;
+      pageCountEl.textContent = String(doc.numPages);
+      pageInput.max = String(doc.numPages);
+      const first = stops[0];
+      return renderPage(1, first.dataset.label, queriesOf(first));
+    }).then(() => {
+      window.__svmReady = true;
+    }).catch((err) => {
+      statusEl.textContent = "The arXiv PDF could not be fetched in this browser (" + (err && err.message ? err.message : "network error") + "). Open it at " + PDF_URL + ".";
+      window.__svmReady = false;
+    });
+  }
+
+  let resizeTimer = 0;
+  window.addEventListener("resize", () => {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => {
+      const active = document.querySelector(".stop.active");
+      if (active && follow) showPaper(Number(active.dataset.page), active.dataset.label, queriesOf(active));
+      else showPaper(currentPage, pageLabel.textContent, []);
+    }, 150);
+  });
+})();
+  </script>
+</body>
+</html>
