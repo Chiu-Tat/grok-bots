@@ -1,0 +1,1854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rapid generative design — a reading tour</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231e3a5f'/%3E%3Cpath d='M3 12 L8 3 L13 12' fill='none' stroke='%23e7d7c3' stroke-width='1.6'/%3E%3C/svg%3E">
+  <meta name="description" content="A two-column reading tour of Rapid generative design of task-tailored manipulators (arXiv:2509.13077): the paper’s PDF on the left, and an explanation with source highlights and interactive visuals on the right.">
+  <!--
+    Reading layout follows the idea of Paper Tour by Nikolas Rauscher (MIT):
+    the original document stays visible while explanations, highlights, and
+    interactive visuals sit beside it. This page is static. It is not the
+    Paper Tour application (no server, account, or model API).
+    PDF.js, Apache-2.0, Copyright Mozilla Foundation: vendor/pdf.min.js.
+    The paper PDF is streamed from arXiv and is not stored in this site.
+  -->
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1c1915;
+      --muted: #5c564c;
+      --line: #e3d9c8;
+      --paper: #f4efe6;
+      --card: #fffdf8;
+      --stage: #1a2330;
+      --stage-2: #243044;
+      --navy: #1e3a5f;
+      --navy-soft: #e7eef6;
+      --copper: #a85b32;
+      --copper-soft: rgba(232, 164, 74, 0.48);
+      --shadow: 0 18px 50px rgba(24, 32, 48, 0.22);
+      --sans: "Avenir Next", "Segoe UI", Helvetica, Arial, sans-serif;
+      --serif: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: var(--serif);
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    a { color: var(--navy); }
+    .top {
+      display: flex;
+      gap: 1.25rem;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.55rem 1rem;
+      border-bottom: 1px solid var(--line);
+      background: #fffdf8;
+    }
+    .top h1 { margin: 0; font-size: 1.05rem; font-weight: 600; letter-spacing: 0; }
+    .top p { margin: 0; color: var(--muted); font-size: 0.82rem; }
+    .top nav { display: flex; flex-wrap: wrap; gap: 0.75rem; font-family: var(--sans); font-size: 0.78rem; }
+    .split { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(22rem, 0.88fr); min-height: 0; }
+    .pdf-col {
+      background: var(--stage);
+      color: #f4efe6;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      min-width: 0;
+    }
+    .pdf-bar, .pdf-foot {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 0.7rem;
+      background: var(--stage-2);
+      font-family: var(--sans);
+      font-size: 0.78rem;
+    }
+    .pdf-bar strong { font-weight: 600; }
+    .pdf-bar .spacer { flex: 1; }
+    .pdf-bar button, .jump, .toc button, .stepper button, .terms button, .nextbar button, .choices button {
+      background: transparent;
+      border: 1px solid rgba(244, 239, 230, 0.35);
+      color: inherit;
+      border-radius: 999px;
+      padding: 0.2rem 0.7rem;
+    }
+    .pdf-bar button:hover, .jump:hover { border-color: #e8a44a; }
+    .pdf-bar input[type="number"] {
+      width: 3.2rem;
+      background: transparent;
+      border: 1px solid rgba(244, 239, 230, 0.35);
+      border-radius: 8px;
+      padding: 0.15rem 0.3rem;
+      color: #f4efe6;
+    }
+    .follow-off { color: #e8a44a; }
+    .stage { overflow: auto; min-height: 0; padding: 1rem 0 1.5rem; }
+    .sheet {
+      position: relative;
+      margin: 0 auto;
+      width: fit-content;
+      background: white;
+      box-shadow: var(--shadow);
+    }
+    .sheet canvas { display: block; background: #fff; }
+    #highlights, .page-ring { position: absolute; inset: 0; pointer-events: none; }
+    .hl {
+      position: absolute;
+      background: var(--copper-soft);
+      mix-blend-mode: multiply;
+      border-radius: 2px;
+    }
+    .page-ring { border: 3px solid transparent; transition: border-color 0.2s ease; }
+    .page-ring.on { border-color: #e09a3e; }
+    .pdf-status, .pdf-foot { color: #d9d0c3; }
+    .pdf-foot { line-height: 1.35; }
+    .tour { overflow: auto; min-height: 0; background: var(--paper); }
+    .tour-inner { padding: 1.1rem 1.25rem 5rem; max-width: 46rem; }
+    .lede { font-size: 1.05rem; line-height: 1.45; margin: 0 0 0.8rem; }
+    .note { font-family: var(--sans); font-size: 0.78rem; color: var(--muted); line-height: 1.4; }
+    .toc { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.8rem 0 1.2rem; }
+    .toc button, .jump, .terms button, .stepper button, .choices button, .nextbar button {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 0.72rem;
+    }
+    .toc button.on, .terms button[aria-pressed="true"], .stepper button[aria-pressed="true"], .choices button[aria-pressed="true"] {
+      background: var(--navy);
+      color: white;
+      border-color: var(--navy);
+    }
+    .stop { padding: 1rem 0 1.15rem; border-top: 1px solid var(--line); }
+    .stop header { display: flex; gap: 0.75rem; align-items: baseline; justify-content: space-between; }
+    .kicker {
+      margin: 0;
+      font-family: var(--sans);
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--navy);
+    }
+    .stop h2 { margin: 0.15rem 0 0.45rem; font-size: 1.28rem; line-height: 1.2; font-weight: 600; }
+    .jump { flex: none; font-size: 0.72rem; }
+    .stop.active .jump { border-color: var(--navy); color: var(--navy); }
+    .prose { margin: 0; line-height: 1.5; font-size: 1.02rem; }
+    .prose p { margin: 0.55rem 0; }
+    .board {
+      margin-top: 0.8rem;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 0.8rem 0.9rem 0.9rem;
+    }
+    .badge {
+      display: inline-block;
+      font-family: var(--sans);
+      font-size: 0.68rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border-radius: 999px;
+      padding: 0.12rem 0.45rem;
+      margin-bottom: 0.45rem;
+    }
+    .badge.reported { background: var(--navy-soft); color: var(--navy); }
+    .badge.illustration { background: #fff1e4; color: #8a4b24; }
+    .eq { font-size: 1.08rem; line-height: 1.45; margin: 0.2rem 0 0.55rem; }
+    .terms, .stepper, .choices { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .term-note, .readout { margin: 0.55rem 0 0; line-height: 1.4; }
+    .slider { width: 100%; accent-color: var(--navy); }
+    label.slider-label {
+      display: block;
+      font-family: var(--sans);
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.45rem;
+    }
+    .bars { display: grid; gap: 0.45rem; margin-top: 0.55rem; }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 12.2rem minmax(0, 1fr) auto;
+      gap: 0.45rem;
+      align-items: center;
+      font-family: var(--sans);
+      font-size: 0.75rem;
+    }
+    .track { position: relative; height: 0.72rem; background: #f0e9db; border-radius: 999px; }
+    .fill { position: absolute; inset: 0 auto 0 0; background: #b7aaa0; border-radius: 999px; }
+    .fill.ours { background: var(--navy); }
+    .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .demo {
+      width: 100%;
+      height: 250px;
+      display: block;
+      background:
+        linear-gradient(rgba(30, 58, 95, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(30, 58, 95, 0.05) 1px, transparent 1px),
+        #f7f4ee;
+      background-size: 20px 20px, 20px 20px, auto;
+      border-radius: 10px;
+      margin-top: 0.55rem;
+    }
+    .demo.short { height: 180px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+    .asm { width: 100%; height: auto; display: block; margin-top: 0.4rem; }
+    .nextbar {
+      position: sticky;
+      bottom: 0;
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.55rem 0;
+      background: linear-gradient(to top, var(--paper) 70%, transparent);
+      font-family: var(--sans);
+    }
+    .src { margin: 0.45rem 0 0; }
+    @media (max-width: 960px) {
+      body { height: auto; display: block; }
+      .split { display: block; }
+      .pdf-col { height: 58vh; position: sticky; top: 0; z-index: 2; }
+      .bar-row, .row-2 { grid-template-columns: 1fr; }
+      .top { align-items: flex-start; flex-direction: column; gap: 0.25rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .page-ring { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>Rapid generative design of task-tailored manipulators</h1>
+      <p>Jonathan Külz, Sehoon Ha, and Matthias Althoff · arXiv:2509.13077v2 · 7 Dec 2026 · IJRR</p>
+    </div>
+    <nav>
+      <a href="https://arxiv.org/abs/2509.13077">Abstract</a>
+      <a href="https://arxiv.org/pdf/2509.13077">PDF</a>
+      <a href="https://doi.org/10.1177/02783649261507695">IJRR</a>
+      <a href="https://github.com/JonathanKuelz/generative-robot-design">Code</a>
+      <a href="https://redirect.cps.cit.tum.de/rd-kuelz">Task visualizations</a>
+    </nav>
+  </header>
+  <div class="split">
+    <section class="pdf-col" aria-label="Original paper">
+      <div class="pdf-bar">
+        <button type="button" id="prev-page" aria-label="Previous page">Prev</button>
+        <label>Page <input id="page-input" type="number" min="1" value="1" aria-label="Page number"> / <span id="page-count">25</span></label>
+        <button type="button" id="next-page" aria-label="Next page">Next</button>
+        <strong id="page-label" class="spacer">Abstract</strong>
+        <button type="button" id="follow-btn">Following the tour</button>
+      </div>
+      <div class="stage" id="stage">
+        <div class="sheet" id="sheet">
+          <canvas id="pdf-canvas" aria-label="Current page of the paper PDF"></canvas>
+          <div id="highlights"></div>
+          <div class="page-ring" id="page-ring"></div>
+        </div>
+        <p class="pdf-status" id="pdf-status">Opening the paper from arXiv…</p>
+      </div>
+      <p class="pdf-foot">The pages are the arXiv PDF, streamed from arxiv.org. They are not copied into this repository. Amber marks are reading highlights added by this page.</p>
+    </section>
+    <section class="tour" id="tour" aria-label="Explanation">
+      <div class="tour-inner">
+        <p class="lede">A reading tour of Külz, Ha, and Althoff, beside the paper itself. The left column is the PDF. This column says what each passage is doing.</p>
+        <p class="note">Jonathan Külz and Matthias Althoff (Technical University of Munich and MCML); Sehoon Ha (Georgia Institute of Technology). Correspondence: jonathan.kuelz@tum.de. Author’s version of an article in The International Journal of Robotics Research (2026), doi:10.1177/02783649261507695. This tour follows arXiv:2509.13077v2 (7 Dec 2026).</p>
+        <p class="note">Blocks marked <strong>Reported</strong> use numbers printed in the paper. Blocks marked <strong>Illustration</strong> are teaching drawings. A slider on an equation evaluates that equation; it is not a new measurement.</p>
+        <div class="toc" id="toc"></div>
+
+        <article class="stop" id="claim" data-page="1" data-label="Abstract" data-query="sequence of links|one-size-fits-all">
+          <header>
+            <div>
+              <p class="kicker">Abstract · page 1</p>
+              <h2>Designs in seconds, not hours</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>Industrial arms are usually the same machine in every cell. The abstract’s phrase is “one-size-fits-all”: a general-purpose manipulator does not use what is particular about a task, and a custom arm is slow and expensive to engineer. Modular hardware makes the parts cheap to rearrange. Choosing the arrangement is the remaining bottleneck.</p>
+            <p>The method learns inverse kinematics for many different arms, then trains a transformer that writes a manipulator as a sequence of links. Once trained, a task goes in and candidate designs come out in seconds, without a library of example robots and without an expert in the loop. A differentiable loss then fine-tunes both the design and the joint angles. The experiments ask whether those designs can thread clutter, cover a prescribed workspace, and respect hardware constraints. The last demonstration builds one modular robot from the network and drives it through an obstacle course.</p>
+          </div>
+        </article>
+
+        <article class="stop" id="problem" data-page="2" data-label="Figure 1" data-query="Figure 1|near-optimal">
+          <header>
+            <div>
+              <p class="kicker">Figure 1 · page 2</p>
+              <h2>One task, several robots</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>Figure 1 is the contrast the paper wants. On one side, an engineer iterates toward a single solution. On the other, a generative designer returns several near-optimal robots for the same task prompt. Diversity is part of the claim: a second design is useful when a preference, a stock limitation, or a bad task input shows up after training.</p>
+            <p>The introduction lists five contributions: a generator from a structured scene to manufacturable arms; training from differentiable task losses rather than a collected dataset; joint learning of morphology and an inverse-kinematics solver; the same idea in discrete modular hardware and in continuous parameters; and a comparison against general-purpose arms and against optimization baselines. The kinematic coupling is the hard part. A small change in link geometry can make a pose unreachable, and most new arms have no closed-form inverse kinematics, so scoring a design used to mean a slow numerical solve.</p>
+          </div>
+        </article>
+
+        <article class="stop" id="objective" data-page="4" data-label="Equation 1" data-query="Problem statement|hardware cost">
+          <header>
+            <div>
+              <p class="kicker">Equation 1 · page 4</p>
+              <h2>One loss for the arm and the joints</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>Section 3.1 states a co-optimization. An environment is a set of obstacles. A task is a set of independent goal poses. The unknowns are the morphology parameters θ and a joint vector q for every goal. θ is an n-by-d array: n degrees of freedom, d parameters per link. Q stacks the joint solutions.</p>
+            <p>The loss sums, over goals, a pose distance and a collision cost, then adds a hardware cost and a regularizer. During training the loss is applied to the network outputs directly. At evaluation those outputs are only a warm start for numerical refinement. The paper does not design a gripper. An industrial tool is treated as a fixed offset that can be folded into the goal poses later, so the solved frame is the last link.</p>
+          </div>
+          <div class="board">
+            <span class="badge reported">Equation 1, term by term</span>
+            <p class="eq">L(θ, Q) = Σ<sub>i</sub> [ w<sub>d</sub> d(g<sub>i</sub>, FK(θ, q<sub>i</sub>)) + w<sub>col</sub> c<sub>col</sub> ] + w<sub>h</sub> c<sub>h</sub>(θ) + w<sub>reg</sub> c<sub>reg</sub></p>
+            <div class="terms" data-note="loss-note">
+              <button type="button" data-note="Morphology of one arm. In the free and economic experiments, Section 4.1 sets d = 3: link parameters d, a, and α, arranged like Denavit–Hartenberg parameters. n, the number of joints, is chosen before training.">θ</button>
+              <button type="button" data-note="Joint solutions. Q holds one n-vector q_i per goal. The kinematics network predicts them; Section 3.6 then refines them.">Q</button>
+              <button type="button" data-note="Forward kinematics of the last link. Equation 2 splits the pose error into a Euclidean term and a rotational term. The end effector is the last link, not a specific tool.">FK</button>
+              <button type="button" data-note="Sum of pairwise collision penalties. Equation 3 is one pair. Appendix A.1: every link capsule against every obstacle, and against other capsules that are not its neighbor.">c_col</button>
+              <button type="button" data-note="Hardware cost. Table A.2, used unless a run says otherwise: c_h = Σ_i (|a_i| + d_i), with weight w_h = 0.1. Shorter links are cheaper under this term.">c_h</button>
+              <button type="button" data-note="Regularizer c_reg = L_sim + L_sim,IK. Equation 7 pushes different designs apart. Equation 8 pushes the inverse-kinematics heads apart. Table A.2 sets w_reg = 1.">c_reg</button>
+            </div>
+            <p class="term-note" id="loss-note">Choose a term. Weights quoted below are the defaults in Table A.2: w_d = 5, w_col = 0.6, w_r = 0.286.</p>
+          </div>
+        </article>
+
+        <article class="stop" id="pipeline" data-page="5" data-label="Figure 2" data-query="Figure 2|first-order optimization">
+          <header>
+            <div>
+              <p class="kicker">Figure 2 · page 5</p>
+              <h2>Two networks, one differentiable score</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>Figure 2 is the training picture. A set transformer encodes obstacles into e_O, shared by both networks, and goals into e_G, which goes to the designer only. The designer D emits morphology parameters θ. The kinematics network K emits joint angles Q. The scalar loss sends gradients to both. There is no direct path from the goal embedding into Q, so the goal encoder is trained through the designer.</p>
+            <p>After the forward pass, a first-order optimizer moves from the network’s (θ, Q) to a local (θ*, Q*). That second stage is evaluation, not a new dataset. Section 3.3 also trains the embeddings to reconstruct three closest-point distances: to goal positions, to goal orientations, and to obstacles. Those distances are Equations 4–6 on the next page. The reconstruction loss is mean squared error on random query points.</p>
+          </div>
+        </article>
+
+        <article class="stop" id="pose" data-page="5" data-label="Equation 2" data-query="rotation theorem|0.2">
+          <header>
+            <div>
+              <p class="kicker">Equation 2 · page 5</p>
+              <h2>Position error plus the rotation angle</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>A goal pose is a point p and a rotation matrix R. Equation 2 adds the Euclidean distance between points to a weighted rotation angle. By Euler’s theorem the relative rotation is an angle φ in [0, π] about some axis. The paper keeps the angle and drops the axis:</p>
+            <p>φ = arccos( (tr(R) − 1) / 2 ).</p>
+            <p>arccos has infinite slope at ±1, so during training and optimization the trace is clipped until the loss stops changing for errors smaller than 0.2°. The rotational weight in Table A.2 is w_r = 0.286. A position-only task, Section 3.7, is the same formula with w_r set to 0.</p>
+          </div>
+        </article>
+
+        <article class="stop" id="collision" data-page="5" data-label="Equation 3" data-query="decreases exponentially|signed distance">
+          <header>
+            <div>
+              <p class="kicker">Equation 3 · page 5</p>
+              <h2>A soft wall around obstacles</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>The collision term is a penalty, not a hard constraint. It falls exponentially with the signed distance between two primitives and is exactly zero once that distance exceeds a threshold t. Obstacles are approximated by spheres and links by capsules, so the distance and its gradient have a closed form. Because the cost is soft, a slight over-approximation can still leave a feasible configuration. Appendix A.2 measures that overshoot on the real modules.</p>
+            <p>Appendix A.1 lists the pairs: each capsule with every obstacle, and with any other capsule that is not its immediate neighbor. Neighbors are skipped because the capsule caps already overlap. In the modular experiments the module shapes already prevent consecutive self-collision; in economic mode the length bounds do the same, since twice the link radius equals the minimum length.</p>
+          </div>
+          <div class="board">
+            <span class="badge reported">Equation 3, at the paper’s threshold</span>
+            <p class="eq">L_col = 1/(1 − e<sup>−1</sup>) · (e<sup>−sd / t</sup> − e<sup>−1</sup>) when sd ≤ t, else 0</p>
+            <label class="slider-label" for="sd-slider">Signed distance sd. The threshold t stays at 10 mm, the value in Table A.2. The slider is not a measured gap from a trial.</label>
+            <input class="slider" id="sd-slider" type="range" min="-20" max="40" step="0.5" value="4" aria-describedby="col-readout">
+            <canvas id="col-canvas" class="demo short" width="640" height="180" role="img" aria-label="Plot of the collision loss in Equation 3"></canvas>
+            <p class="readout" id="col-readout" aria-live="polite"></p>
+            <p class="note src">Table A.2 also sets w_col = 0.6, so the term inside Equation 1 is 0.6 times L_col. Link diameter there is 100 mm, which is the capsule radius used when a drawing below needs one.</p>
+            <p class="src"><button type="button" class="jump" id="goto-a2">Show the 10 mm threshold in Table A.2</button></p>
+          </div>
+        </article>
+
+        <article class="stop" id="sequence" data-page="6" data-label="Figure 3 and Algorithm 1" data-query="sequence of links|Algorithm 1">
+          <header>
+            <div>
+              <p class="kicker">Figure 3 and Algorithm 1 · page 6</p>
+              <h2>The arm is written one link at a time</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>Figure 3 and Algorithm 1 are the generator. There is no dataset of good arms. The designer is trained through the loss in Equation 1. A robot starts from a random seed, not a fixed start token. For each degree of freedom the chain so far is positionally encoded, a transformer decoder reads it together with the concatenated goal and obstacle embeddings, and a feedforward head emits the parameters of a distribution. The next link is a sample from that distribution, passed through differentiable constraints, then stacked. The seed is discarded at the end.</p>
+            <p>Randomness has three sources, listed on page 8: several independently initialized heads, the sample itself (normal for continuous parameters, Gumbel for discrete ones), and the random seed. All of them stay on at evaluation, so one task yields several candidates. Equation 7 is the similarity penalty that keeps those candidates from collapsing: an L1 distance among robots for the same task, and another across tasks in the batch. The L1 norm is chosen because its gradient does not vanish when two designs are already close.</p>
+          </div>
+          <div class="board">
+            <span class="badge illustration">Illustration of Algorithm 1</span>
+            <p class="prose">Four links appearing in order. Four is one of the degree-of-freedom counts trained in Section 5.2. Lengths in the modular sequence are the extension lengths named in Section 4.2. The angle −2π/5 appears in the free-mode panel of Figure 4. Joint angles and the particular sequence are for this drawing; they are not one of the generated candidates.</p>
+            <div class="stepper" id="gen-modes" role="group" aria-label="Design mode">
+              <button type="button" data-mode="modular" aria-pressed="true">Modular</button>
+              <button type="button" data-mode="economic" aria-pressed="false">Economic</button>
+              <button type="button" data-mode="free" aria-pressed="false">Free</button>
+              <button type="button" id="gen-step">Step</button>
+              <button type="button" id="gen-play">Play</button>
+            </div>
+            <canvas id="gen-canvas" class="demo" width="640" height="250" role="img" aria-label="Sequential link generation"></canvas>
+            <p class="term-note" id="gen-note"></p>
+          </div>
+        </article>
+
+        <article class="stop" id="modes" data-page="7" data-label="Figure 4" data-query="Figure 4|Gumbel-Softmax">
+          <header>
+            <div>
+              <p class="kicker">Figure 4 · page 7</p>
+              <h2>Free, economic, or from a catalog</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>Figure 4 is three ways to turn parameters into hardware. Free mode samples each continuous parameter from a normal distribution and squashes it with a sigmoid. The geometry in this paper uses two lengths, a and d, and the angle α between consecutive joint axes. Those arms can require fully custom parts.</p>
+            <p>Economic mode adds hybrid constraints. Section 4.1 states them in meters: d is 0 or in [0.1, 0.4]; a is 0 or in [−0.4, −0.1] or [0.1, 0.4]; α is 0, π/2, or −π/2. Discrete choices use the Gumbel-Softmax, with a temperature schedule so training ends on hard selections. At evaluation, discrete classes are sampled.</p>
+            <p>Modular mode only assembles manufactured modules. Interpolation between modules is meaningless, so a straight-through estimator keeps the forward robot discrete while gradients still reach the designer. The built arm can be bolted together from stock. The links are piecewise cylinders of fixed radius. A link is a cylinder of length d along the previous joint axis, then a cylinder of length a along the next x axis. A zero length is simply omitted.</p>
+          </div>
+          <div class="board">
+            <span class="badge illustration">Adjustable forward kinematics</span>
+            <p class="prose">Three links under the Denavit–Hartenberg arrangement cited in Section 4.1. Moving a slider changes this drawing only. In economic mode, a and d snap onto the sets above, and α snaps to 0 or ±π/2. The hardware-cost line uses the formula in Table A.2 at the lengths on the sliders.</p>
+            <div class="choices" id="fk-modes" role="group" aria-label="Parameter mode">
+              <button type="button" data-mode="economic" aria-pressed="true">Economic</button>
+              <button type="button" data-mode="free" aria-pressed="false">Free</button>
+              <button type="button" data-mode="modular" aria-pressed="false">Modular</button>
+            </div>
+            <div class="choices" id="fk-links" role="group" aria-label="Which link"></div>
+            <div class="choices" id="fk-modules" role="group" aria-label="Module type" hidden></div>
+            <label class="slider-label" for="fk-q">Joint angle q, in degrees. The paper’s network predicts this through atan2, on the next page.</label>
+            <input class="slider" id="fk-q" type="range" min="-180" max="180" step="1" value="30">
+            <label class="slider-label" for="fk-a">Length a, meters, along the new x axis.</label>
+            <input class="slider" id="fk-a" type="range" min="-0.5" max="0.5" step="0.01" value="0.2">
+            <label class="slider-label" for="fk-d">Length d, meters, along the previous z axis.</label>
+            <input class="slider" id="fk-d" type="range" min="0" max="0.5" step="0.01" value="0.2">
+            <label class="slider-label" for="fk-alpha">Angle α, degrees, between consecutive joint axes. Hidden in modular mode, where the module sets it.</label>
+            <input class="slider" id="fk-alpha" type="range" min="-180" max="180" step="1" value="90">
+            <canvas id="fk-canvas" class="demo" width="640" height="250" role="img" aria-label="Three-link arm from the current parameters"></canvas>
+            <p class="readout" id="fk-readout" aria-live="polite"></p>
+          </div>
+        </article>
+
+        <article class="stop" id="ik" data-page="8" data-label="Sections 3.5 and 3.6" data-query="pseudo-inverse|atan2">
+          <header>
+            <div>
+              <p class="kicker">Sections 3.5–3.6 · page 8</p>
+              <h2>A learned guess, then two refinements</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>The kinematics network reads the obstacle embedding, the robot parameters, and one goal at a time. It is a multi-headed feedforward net, following the idea in Tenhumberg et al. that one goal has several inverse-kinematics solutions. Equation 8 is a cosine similarity that pushes the heads apart. Training scores every head. Evaluation keeps the head with the lowest loss.</p>
+            <p>Each joint is predicted as a pair (x, y), and the angle is atan2(y, x), so the value stays in [−π, π] without a jump at the branch cut.</p>
+            <p>Section 3.6 then refines in a fixed order. First a pseudo-inverse of the geometric Jacobian moves the joints to reduce pose error only. Collision is left out of this step on purpose: an obstacle between the guess and the goal should not freeze the solve. After that, Adam warm-starts from the refined joints and, when the design is continuous, from the design parameters, and jointly reduces leftover pose error, collision, and those continuous parameters. Table A.2 caps the numerical inverse-kinematics stage at 50 steps and Adam at 200. In modular mode the design parameters are discrete, so this gradient stage moves joints only. That limitation is stated again in Section 5.1.</p>
+          </div>
+          <div class="board">
+            <span class="badge reported">atan2, as written in Section 3.5</span>
+            <label class="slider-label" for="atan-x">Network outputs x and y. The angle is atan2(y, x). These slider values are not a joint from the paper.</label>
+            <input class="slider" id="atan-x" type="range" min="-100" max="100" step="1" value="60" aria-label="x output">
+            <input class="slider" id="atan-y" type="range" min="-100" max="100" step="1" value="80" aria-label="y output">
+            <canvas id="atan-canvas" class="demo short" width="640" height="180" role="img" aria-label="atan2 joint representation"></canvas>
+            <p class="readout" id="atan-readout" aria-live="polite"></p>
+          </div>
+          <div class="board">
+            <span class="badge illustration">Illustration of the two refinement stages</span>
+            <p class="prose">A two-link drawing. Both links are 0.25 m, inside the economic interval [0.1, 0.4] m. Each link has the paper’s 50 mm radius (Table A.2, diameter 100 mm). The goal and the obstacle are placed so the drawing can show a collision; they are not a task from Section 5. Two analytic solutions stand in for two inverse-kinematics heads. The trace uses a damped Jacobian on pose alone, then finite-difference Adam on w_d times position error plus w_col times Equation 3, with the Table A.2 weights w_d = 5, w_col = 0.6, and t = 10 mm.</p>
+            <label class="slider-label" for="goal-x">Goal position along x, meters, in this drawing. y stays at 0.12 m.</label>
+            <input class="slider" id="goal-x" type="range" min="15" max="45" step="1" value="32">
+            <label class="slider-label" for="obs-x">Obstacle center along x, meters, in this drawing. Radius 0.04 m is part of the drawing, not a radius from the paper.</label>
+            <input class="slider" id="obs-x" type="range" min="8" max="40" step="1" value="22">
+            <div class="stepper">
+              <button type="button" id="ik-play">Play refinement</button>
+              <button type="button" id="ik-reset">Reset</button>
+            </div>
+            <canvas id="ik-canvas" class="demo" width="640" height="250" role="img" aria-label="Jacobian then collision-aware refinement"></canvas>
+            <p class="readout" id="ik-readout" aria-live="polite"></p>
+          </div>
+        </article>
+
+        <article class="stop" id="tolerance" data-page="8" data-label="Equation 9" data-query="rotational symmetry|fewer than six">
+          <header>
+            <div>
+              <p class="kicker">Equation 9 · page 8</p>
+              <h2>Tasks that do not need six axes</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>The number of joints is fixed before training. Separate networks per degree of freedom keep the output size constant and make the accuracy-versus-joints tradeoff visible. Handover, welding, and drilling are the examples of tasks that do not need every rotational degree of freedom.</p>
+            <p>Two tolerances implement that. Rotational symmetry allows any spin about the end-effector z axis. Equation 9 replaces the rotational distance with (1 − z<sup>T</sup> R<sub>i</sub><sup>−1</sup> R<sub>FK</sub> z) / 2, which depends only on where that axis points. Whenever this tolerance is used, the paper reports the residual angle between the desired and actual z axes, arccos(z<sup>T</sup> R<sub>i</sub><sup>−1</sup> R<sub>FK</sub> z). The other tolerance is position-only: w_r = 0. Each tolerance is its own trained network.</p>
+          </div>
+          <div class="board">
+            <span class="badge reported">Equation 9 at a chosen angle</span>
+            <label class="slider-label" for="sym-slider">Angle φ between desired and actual z axes. The default, 3.4°, is the projected rotation error printed for the hardware trial in Section 5.5. Other positions evaluate the same expression; they are not more trials.</label>
+            <input class="slider" id="sym-slider" type="range" min="0" max="90" step="0.1" value="3.4">
+            <p class="readout" id="sym-readout" aria-live="polite"></p>
+          </div>
+        </article>
+
+        <article class="stop" id="modules" data-page="9" data-label="Section 4.2" data-query="15625|150mm|150 mm">
+          <header>
+            <div>
+              <p class="kicker">Section 4.2 · page 9</p>
+              <h2>Five module types, 15,625 arms</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>The modular experiments use industrial modules: joints, plus long and short static extensions in two shapes. I-shaped extensions are 150 mm and 350 mm. L-shaped extensions are 165 mm and 440 mm. Each extension mounts the next joint so the axes are orthogonal or parallel. Two joints connect directly, or with exactly one extension. For six degrees of freedom the paper counts 5<sup>6</sup> = 15,625 assemblable robots. The lab used later had only two extensions of each type, which is why not every valid design could be built.</p>
+            <p>Training has a kinematics pretraining stage on random robots that already obey the design constraints, then joint training. Goals in simulation are forward-kinematics images of random parameters. Obstacles are random spheres that are thrown out if they cover a goal. The kinematics network’s learning rate is kept lower, and some steps still use random morphologies, so it does not overfit the designer’s current outputs. The three hypotheses are in Section 4.5: cluttered scenes versus general-purpose arms; adaptation to a specified workspace; and behavior under different manufacturability constraints.</p>
+          </div>
+        </article>
+
+        <article class="stop" id="clutter" data-page="10" data-label="Section 5.1" data-query="6.71|283 ms|283ms">
+          <header>
+            <div>
+              <p class="kicker">Section 5.1 · page 10</p>
+              <h2>Eight candidates against an exhaustive search</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>Each reported run builds eight candidate robots and four initial joint solutions per goal, optimized in parallel. A goal counts as solved below 1 mm and 1°. A task is solved only if every goal is. Figure 5, on the previous page, is one of 36 random tasks: eight goal poses and eight obstacles, plus a modular robot and the green capsule approximation of its body. The interactive views of every task and every generated robot are the ones linked from the paper at redirect.cps.cit.tum.de/rd-kuelz.</p>
+            <p>On average, the designer produces the eight candidates in 283 ms, and optimizing the four initial guesses for all eight takes 6.71 s. In modular mode that optimization does not move the design, only the joints. The brute-force baseline evaluates every one of the 15,625 six-degree-of-freedom assemblies, 128 at a time on a GPU, and takes 71 min per task. A genetic algorithm, 100 generations of 128, takes 59 min per task. Both baselines score candidates with the distance and collision terms of Equation 1. Scores in this section are normalized per task so that 0 is the worst brute-force robot and 1 is the best.</p>
+            <p>The brute-force pool is heavy-tailed. 37.78% of six-degree-of-freedom assemblies score at least 0.98, and on average 279.2 of the 15,625 designs (1.79%) score 0.999 or better, which the paper treats as optimal. Brute force still fails some random tasks: 98.61% of goals and 31 of the 36 tasks. The designer’s best-of-eight averages 0.998, the median candidate 0.971, and the mean candidate 0.965. On average 2.6 of the eight sit within 0.005 of the best, and 4.2 within 0.02. The best design lands at percentile 98.2 of the brute-force distribution on average, and no worse than percentile 87.0. Mean accuracy over all 288 goals is 6.06 mm and 0.24°. Of those goals, 243 (84.38%) are solved. In 21 of 36 tasks the designer hits the optimal set, including five tasks neither approach fully solved. The genetic algorithm averages 0.986, finds an optimal robot in 7 tasks, sits at percentile 89.4 on average (lowest 45.9), and solves 195 goals.</p>
+            <p>Of the pose failures across all eight candidates, an obstacle-free re-solve classifies 92.60% as solver failures and 7.40% as blocked by the collision penalty. Across tasks the designer emits a mean of 6.5 distinct module sequences, with mean pairwise Hamming distance 4.25, about 70% of modules disagreeing. No single morphology solves more than 15 of the 36 tasks. The paper’s summary of the timing is a speedup of several hundred times against the baselines, at constant inference cost. Appendix A.6 repeats the 36 tasks with seven module types, 7<sup>6</sup> = 117,649 arms: 16 of 36 tasks fully solved, 83.0% of goals collision-free, average error 6.80 mm and 1.36°, inference time unchanged.</p>
+          </div>
+          <div class="board">
+            <span class="badge reported">Printed runtimes, Section 5.1</span>
+            <div class="bars" id="time-bars"></div>
+            <p class="note">Bar length is log₁₀ of the duration in seconds, converted from the printed 283 ms, 6.71 s, 59 min, and 71 min, so the short steps stay visible. The labels are the printed durations.</p>
+          </div>
+          <div class="board">
+            <span class="badge reported">Percentile against brute force</span>
+            <div class="bars" id="pct-bars"></div>
+            <p class="note">Section 5.1. 100 would be the best robot found by exhaustive search on that task.</p>
+            <p class="src"><button type="button" class="jump" id="goto-fig5">Show Figure 5</button> <button type="button" class="jump" id="goto-a6">Show the seven-module result</button></p>
+          </div>
+        </article>
+
+        <article class="stop" id="industrial" data-page="11" data-label="Table 1" data-query="Table 1|UR15">
+          <header>
+            <div>
+              <p class="kicker">Table 1 · page 11</p>
+              <h2>Task-tailored versus three catalog arms</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>Hypothesis H1 is a comparison, in the same 36 scenes, with the published Denavit–Hartenberg models of the UR15, UR20, and ABB IRB 2600, chosen because they are a similar size. Joint limits of those arms are ignored. None of them beat the best modular design on any task. Orientation error after numerical inverse kinematics stays under 1° for all of them. Position error does not. The text says the generated robots reach every goal in 53% of tasks, while the UR15 solves 13 of 36. Table 1 prints the UR15 task rate as 36%. The gap is partly the module catalog: a compact wrist like the UR robots’ would force the rest of the arm below the longest UR links, which exceed the biggest modules here.</p>
+          </div>
+          <div class="board">
+            <span class="badge reported">Table 1</span>
+            <div class="choices" id="t1-choices" role="group" aria-label="Table 1 column">
+              <button type="button" data-metric="tasks" aria-pressed="true">Solved tasks</button>
+              <button type="button" data-metric="goals" aria-pressed="false">Solved goals</button>
+              <button type="button" data-metric="error" aria-pressed="false">Position error</button>
+            </div>
+            <div class="bars" id="t1-bars"></div>
+            <p class="note" id="t1-note"></p>
+          </div>
+        </article>
+
+        <article class="stop" id="workspace" data-page="12" data-label="Section 5.2" data-query="19.7|workspace">
+          <header>
+            <div>
+              <p class="kicker">Section 5.2 · page 12</p>
+              <h2>A box of goals, not eight of them</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>Figure 7 draws the workspace used for hypothesis H2: 0.8 m, 1.0 m, and 0.8 m along x, y, and z. Goals inside it are full poses, poses with the rotational symmetry of Equation 9, or positions only. The comparison with Hoffman et al. is context, not a shared benchmark. Appendix A.7 lists the differences, including a workspace scaled by 0.8 because the modules differ, and the fact that Hoffman et al. model static torque while this paper stays kinematic.</p>
+            <p>Six modular networks cover five and six degrees of freedom crossed with the three goal types. Generating a robot and all 1,000 inverse-kinematics solutions takes 19.7 s on average. For position only, the best five-degree-of-freedom arm reaches 958 of the 1,000 poses under 1 mm, and the best six-degree-of-freedom arm reaches all 1,000. With rotational symmetry, the six-degree-of-freedom arm reaches 937 poses under 1 mm and 1°, at average errors 1.83 mm and 0.3° projected. The five-degree-of-freedom arm reaches 47.3% under that bar, at 9.1 mm and 4.2° projected. For full poses, the six-degree-of-freedom design reaches 91.5% under 1 mm and 1°. A five-degree-of-freedom arm cannot cover a generic pose, and the paper reports high orientation error in that cell.</p>
+            <p>Giving the designer more conditioning poses mostly helps the worst robot in the pool, not the best. From N = 1 to N = 100, the best robot moves from 86.8 ± 7.6% to 92.2 ± 2.0% of a fixed 1,000-pose test, while the worst moves from 34.1 ± 32.8% to 79.5 ± 1.5%. By N ≥ 16, every robot in every pool solves at least half the test set. Five seeds are used at each N. Scaling the whole workspace from 0.5 to 1.5 in ten steps, over 100 robots per size, gives a Pearson correlation of 0.381 between workspace scale and total robot length, with p &lt; 0.01.</p>
+          </div>
+          <div class="board">
+            <span class="badge reported">Counts printed for the best robot</span>
+            <div class="bars" id="ws-bars"></div>
+            <p class="note">The 1,000-pose validation set in Section 5.2. Position-only rows use a 1 mm bar. The symmetry row uses 1 mm and 1°.</p>
+          </div>
+          <div class="board">
+            <span class="badge reported">Rates printed as percentages</span>
+            <div class="bars" id="ws-pct"></div>
+            <p class="note">Section 5.2 does not print these two as counts out of 1,000, so they stay in percent. Figure 8, on the next page, plots all eight ranks, not only the best.</p>
+            <p class="src"><button type="button" class="jump" id="goto-fig8">Show Figure 8</button></p>
+          </div>
+        </article>
+
+        <article class="stop" id="obstacles" data-page="13" data-label="Figure 9" data-query="Figure 9|collision-free">
+          <header>
+            <div>
+              <p class="kicker">Figure 9 · page 13</p>
+              <h2>Fewer joints can dodge more obstacles</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>Two more modular networks, three and four degrees of freedom, train on position-only goals with up to 12 random spheres. Evaluation uses 20 random tasks at each obstacle count in {0, 4, 8, 12, 16, 24, 32}, eight goals each. Figure 9 plots mean and best-of-eight position error and the collision-free fraction, before and after optimizing the network’s inverse kinematics.</p>
+            <p>With no obstacles, the best four-degree-of-freedom robots average 6.3 mm after optimization, a 4× improvement on the 26.5 mm of the three-degree-of-freedom designs. The longer arms collide more. At 32 obstacles, 26.9% of four-degree-of-freedom robots are collision-free before optimization, against 55.6% of the three-degree-of-freedom robots. After the gradient step those rates are 64.4% and 75.0%. Across obstacle counts, optimization raises mean position error by 3.7 mm (three degrees of freedom) and 9.9 mm (four), to 83.6 mm and 35.9 mm, because many of the newly feasible arms gave up some accuracy to get clear. Arms that were already clear stay clear and do not lose accuracy. Among collision-free solutions the post-optimization averages are 79.9 mm and 32.6 mm. Medians are 43.6 mm and 18.2 mm. The most accurate robot averages 23.3 mm and 10.2 mm. The best collision-free robot reaches on average 5.30 and 6.10 of the eight goals within 1 mm, or 5.55 and 6.35 if tasks where every candidate collides are dropped. In 89% of runs the best robot is the same before and after optimization, so the learned inverse kinematics is already a useful ranking.</p>
+            <p>A zero-shot check reuses the Section 5.1 designer at three and four joints, with a numerical solver in place of the matching kinematics network. It nearly matches the dedicated four-joint network (38.8 mm versus 35.9 mm) and falls behind at three joints (157 mm versus 83.6 mm). The paper calls this a small probe, not a study of transfer, and leaves higher joint counts for later. Together with the tolerances, these runs are the support offered for hypothesis H2.</p>
+          </div>
+          <div class="board">
+            <span class="badge reported">Figure 9, two printed slices</span>
+            <div class="choices" id="obs-choices" role="group" aria-label="Figure 9 slice">
+              <button type="button" data-slice="clear" aria-pressed="true">Collision-free at 32 obstacles</button>
+              <button type="button" data-slice="best" aria-pressed="false">Best error, no obstacles</button>
+            </div>
+            <div class="bars" id="obs-bars"></div>
+            <p class="note" id="obs-note"></p>
+          </div>
+        </article>
+
+        <article class="stop" id="constraints" data-page="14" data-label="Table 2" data-query="Table 2|96.53">
+          <header>
+            <div>
+              <p class="kicker">Table 2 · page 14</p>
+              <h2>Looser hardware solves more of the same tasks</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>Hypothesis H3 reruns the 36 cluttered tasks in all three design modes. Free and economic modes now let Adam move the continuous design parameters as well as the joints. Every solution in the comparison is collision-free, so the table is about precision.</p>
+            <p>Free mode solves 28 tasks and 96.53% of goals, at 1.00 mm average error. Economic mode solves 24 tasks and 92.01% of goals, at 1.70 mm. Modular mode solves 19 tasks and 84.38% of goals, at 6.06 mm, the same goal rate and error Table 1 prints for the generated robots. The text describes economic mode as solving two-thirds of the tasks and modular mode as solving half. Allowing goal positions to move by up to 1 cm raises the free-mode success rate to 98.3%. Allowing at most one goal per task to move by 10 cm produces a valid solution for every task. The failure mode for modular arms is geometric: a target sits so close to an obstacle, at an awkward orientation, that no catalog module can put its output frame on the goal without a collision. A continuous link can. Appendix A.12, on three-joint free designs, adds that a self-collision penalty costs almost no precision and an obstacle penalty does cost precision.</p>
+          </div>
+          <div class="board">
+            <span class="badge reported">Table 2</span>
+            <div class="choices" id="t2-choices" role="group" aria-label="Table 2 column">
+              <button type="button" data-metric="tasks" aria-pressed="true">Solved tasks</button>
+              <button type="button" data-metric="goals" aria-pressed="false">Solved goals</button>
+              <button type="button" data-metric="error" aria-pressed="false">Position error</button>
+            </div>
+            <div class="bars" id="t2-bars"></div>
+            <p class="note" id="t2-note"></p>
+          </div>
+        </article>
+
+        <article class="stop" id="encoder" data-page="15" data-label="Section 5.4" data-query="6.32|12.66">
+          <header>
+            <div>
+              <p class="kicker">Section 5.4 · page 15</p>
+              <h2>The set transformer is doing measurable work</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>The ablation replaces the set transformer with a feedforward net plus mean pooling. That baseline is still permutation-invariant, but it cannot relate one obstacle to another. Both encoders train only on the reconstruction loss. The test set is 1,000 random scenes with eight goals and up to 32 obstacles, and 60 query positions and orientations each. A second test trains inverse kinematics for a UR20 from the frozen embeddings, on scenes with 32 obstacles and no goals, then evaluates 10,000 such scenes.</p>
+            <p>Figure 10 is on the previous page. Position reconstruction improves by 30% with the set transformer. Orientation error stays comparable. Obstacle signed-distance error drops from 12.66 cm to 6.32 cm. On the UR20 test, collision-free configurations rise from 87.33% with the feedforward embeddings to 95.06% with the set transformer. Appendix A.10 varies the encoding dimension. The skill score saturates past 48 dimensions, and the dimension 40 used in the paper sits near that plateau. Skill falls as the sets get larger, which the paper connects to the drop in collision-free rate at 32 obstacles in Section 5.2.</p>
+          </div>
+          <div class="board">
+            <span class="badge reported">Section 5.4</span>
+            <div class="choices" id="enc-choices" role="group" aria-label="Encoder metric">
+              <button type="button" data-metric="obs" aria-pressed="true">Obstacle distance error</button>
+              <button type="button" data-metric="free" aria-pressed="false">UR20 collision-free</button>
+            </div>
+            <div class="bars" id="enc-bars"></div>
+            <p class="note" id="enc-note"></p>
+            <p class="src"><button type="button" class="jump" id="goto-fig10">Show Figure 10</button></p>
+          </div>
+        </article>
+
+        <article class="stop" id="hardware" data-page="15" data-label="Figure 11" data-query="Figure 11|physical validation|0.6">
+          <header>
+            <div>
+              <p class="kicker">Figure 11 · page 15</p>
+              <h2>One design, built and driven</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>Section 5.5 takes a modular network into the lab. The scene has three obstacles and 36 target poses spaced between them. Eight five-degree-of-freedom designs were generated. Three matched the stock on hand, two extensions of each type, and one of those three was built. Figure 11 describes it: five joint modules, a short L-shaped extension between the second and third joints, and a long I-shaped extension after the last joint. Dashed red marks are the target positions. Blue arrows are the target orientation.</p>
+            <p>The arm completed the course without collisions. Average accuracy was 0.6 mm, and the projected rotation error was 3.4° per pose, under the rotational-symmetry tolerance. The paper says this matches what Section 5.2 led them to expect for a five-joint arm with that tolerance. Up to four inverse-kinematics solutions per pose were available. The trajectory is linear interpolation in joint space from the previous goal to the nearest collision-free solution for the next one. The authors note that a planner would likely have been shorter. This heuristic was already collision-free.</p>
+            <p>The same paragraph points to a supplemental video of this trial. Version 2 of the preprint names the video and does not give a URL, and the code repository does not host the clip. The visualizations the paper does publish, for the 36 simulated tasks, are at the CoBRA link in the header.</p>
+          </div>
+          <div class="board">
+            <span class="badge illustration">What the Figure 11 caption specifies</span>
+            <p class="prose">Five joint symbols. The short L between joints 2 and 3, and the long I after the last joint, are the two extensions the caption names. Dashed gaps are connections the caption does not describe. Length labels are the short L (165 mm) and long I (350 mm) from Section 4.2. Nothing else in the drawing is a measured pose from the lab.</p>
+            <svg class="asm" viewBox="0 0 680 150" role="img" aria-label="Schematic of the extensions named in the Figure 11 caption">
+              <line x1="70" y1="78" x2="150" y2="78" stroke="#1e3a5f" stroke-width="2" stroke-dasharray="4 4"/>
+              <path d="M210 78 H250 V40" fill="none" stroke="#a85b32" stroke-width="6" stroke-linecap="round"/>
+              <line x1="310" y1="40" x2="390" y2="40" stroke="#1e3a5f" stroke-width="2" stroke-dasharray="4 4"/>
+              <line x1="450" y1="40" x2="520" y2="40" stroke="#1e3a5f" stroke-width="2" stroke-dasharray="4 4"/>
+              <line x1="580" y1="40" x2="660" y2="40" stroke="#1e3a5f" stroke-width="8" stroke-linecap="round"/>
+              <g fill="#1e3a5f">
+                <circle cx="50" cy="78" r="14"/>
+                <circle cx="170" cy="78" r="14"/>
+                <circle cx="270" cy="40" r="14"/>
+                <circle cx="410" cy="40" r="14"/>
+                <circle cx="540" cy="40" r="14"/>
+              </g>
+              <g fill="#fff" font-family="sans-serif" font-size="11">
+                <text x="44" y="82">1</text>
+                <text x="164" y="82">2</text>
+                <text x="264" y="44">3</text>
+                <text x="404" y="44">4</text>
+                <text x="534" y="44">5</text>
+              </g>
+              <g fill="#5c564c" font-family="sans-serif" font-size="11">
+                <text x="78" y="70">not described</text>
+                <text x="188" y="108">short L, 165 mm</text>
+                <text x="312" y="32">not described</text>
+                <text x="448" y="32">not described</text>
+                <text x="560" y="64">long I, 350 mm</text>
+              </g>
+            </svg>
+          </div>
+        </article>
+
+        <article class="stop" id="close" data-page="15" data-label="Conclusion" data-query="Conclusion|from scratch">
+          <header>
+            <div>
+              <p class="kicker">Conclusion · page 15</p>
+              <h2>What the paper is willing to claim</h2>
+            </div>
+            <button type="button" class="jump">Show on the page</button>
+          </header>
+          <div class="prose">
+            <p>The conclusion ties the pieces together. A generic inverse-kinematics model makes morphology and joint solutions one differentiable problem. The designer proposes arms for a scene in a forward pass. On the reported tasks the accuracy is often close to exhaustive search and higher than the genetic algorithm, in a fraction of the runtime, without a ground-truth design dataset. The hardware trial is the evidence that a modular design from the network can be assembled and moved through obstacles.</p>
+            <p>The limitations are specific. Free and economic shapes are not automatically production-ready; the intended use is fast iteration on the task itself, goals and obstacles and cost weights, rather than hand-editing the links. The deployed joint solutions still come from numerical optimization. Learned inverse kinematics is described as noisy: sub-centimeter accuracy and full coverage of the solution set are still open. Appendix A.12 is the reminder that where an analytic solver exists, it should be preferred. The method is aimed at arms for which that solver does not exist.</p>
+          </div>
+          <p class="note" style="margin-top:1rem">Layout idea: Paper Tour by Nikolas Rauscher, MIT License, <a href="https://github.com/nikolas-rauscher/paper-tour">github.com/nikolas-rauscher/paper-tour</a>. This page keeps the side-by-side reading, the source highlight, and the term-by-term formulas and adjustable drawings. It does not include Paper Tour’s uploader, accounts, narration service, or model API. PDF rendering uses PDF.js 3.11.174 (Apache-2.0, Mozilla), stored under <code>vendor/</code>.</p>
+          <p class="note">License of the paper: arXiv:2509.13077v2, the latest version as of 17 Dec 2026, carries <a href="http://arxiv.org/licenses/nonexclusive-distrib/1.0/">arXiv’s non-exclusive distribution license</a> in the abstract metadata and in the PDF metadata. That license does not grant republication of the article, so this site streams <a href="https://arxiv.org/pdf/2509.13077">arxiv.org/pdf/2509.13077</a> and does not store the PDF. The code repository is MIT and is linked, not copied. The supplemental video is named in Section 5.5 and is not given a URL in v2.</p>
+        </article>
+        <div class="nextbar">
+          <button type="button" id="prev-stop">Previous</button>
+          <button type="button" id="next-stop">Next</button>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script src="vendor/pdf.min.js"></script>
+  <script>
+(function () {
+  "use strict";
+  const PDF_URL = "https://arxiv.org/pdf/2509.13077";
+  const workerSrc = new URL("vendor/pdf.worker.min.js", window.location.href).href;
+  const stops = Array.from(document.querySelectorAll(".stop"));
+  const toc = document.getElementById("toc");
+  const statusEl = document.getElementById("pdf-status");
+  const canvas = document.getElementById("pdf-canvas");
+  const highlights = document.getElementById("highlights");
+  const ring = document.getElementById("page-ring");
+  const stage = document.getElementById("stage");
+  const pageInput = document.getElementById("page-input");
+  const pageCountEl = document.getElementById("page-count");
+  const pageLabel = document.getElementById("page-label");
+  const followBtn = document.getElementById("follow-btn");
+  const ctx = canvas.getContext("2d", { alpha: false });
+  const buffer = document.createElement("canvas");
+  const bufferCtx = buffer.getContext("2d", { alpha: false });
+
+  let pdfDoc = null;
+  let followTimer = 0;
+  let follow = true;
+  let pin = null;
+  let renderGen = 0;
+  let renderTask = null;
+  let currentPage = 1;
+  let genTimer = 0;
+  let genCount = 0;
+  let genMode = "modular";
+  let ikTimer = 0;
+  let ikState = null;
+
+  const T_COL = 0.01;
+  const W_D = 5;
+  const W_COL = 0.6;
+  const LINK_R = 0.05;
+
+  const SEQUENCES = {
+    modular: [
+      { name: "Direct connection, 0 mm", d: 0, a: 0, alpha: 0, q: 0.5 },
+      { name: "L-shaped, 165 mm", d: 0, a: 0.165, alpha: -Math.PI / 2, q: 0.4 },
+      { name: "I-shaped, 150 mm", d: 0.15, a: 0, alpha: 0, q: -0.3 },
+      { name: "I-shaped, 350 mm", d: 0.35, a: 0, alpha: 0, q: 0.2 }
+    ],
+    economic: [
+      { name: "d = 0.20 m, a = 0.20 m, α = π/2", d: 0.2, a: 0.2, alpha: Math.PI / 2, q: 0.4 },
+      { name: "d = 0.10 m, a = −0.20 m, α = 0", d: 0.1, a: -0.2, alpha: 0, q: -0.5 },
+      { name: "d = 0.40 m, a = 0, α = −π/2", d: 0.4, a: 0, alpha: -Math.PI / 2, q: 0.6 },
+      { name: "d = 0, a = 0.30 m, α = π/2", d: 0, a: 0.3, alpha: Math.PI / 2, q: 0.2 }
+    ],
+    free: [
+      { name: "α = −2π/5, the free-mode angle drawn in Figure 4", d: 0.25, a: 0.22, alpha: -2 * Math.PI / 5, q: 0.4 },
+      { name: "α = 0", d: 0.18, a: 0.16, alpha: 0, q: -0.4 },
+      { name: "α = π/2", d: 0.3, a: 0.12, alpha: Math.PI / 2, q: 0.7 },
+      { name: "α = −π/2", d: 0.15, a: -0.15, alpha: -Math.PI / 2, q: 0.3 }
+    ]
+  };
+
+  const MODULES = [
+    { id: "direct", name: "Direct", d: 0, a: 0, alpha: 0 },
+    { id: "i150", name: "I 150 mm", d: 0.15, a: 0, alpha: 0 },
+    { id: "i350", name: "I 350 mm", d: 0.35, a: 0, alpha: 0 },
+    { id: "l165", name: "L 165 mm", d: 0, a: 0.165, alpha: -Math.PI / 2 },
+    { id: "l440", name: "L 440 mm", d: 0, a: 0.44, alpha: -Math.PI / 2 }
+  ];
+
+  const fkMode = { value: "economic" };
+  const fkLinks = [
+    { q: 0.5, d: 0.2, a: 0.2, alpha: Math.PI / 2, module: "l165" },
+    { q: -0.4, d: 0.1, a: -0.2, alpha: 0, module: "i150" },
+    { q: 0.8, d: 0.3, a: 0.15, alpha: -Math.PI / 2, module: "i350" }
+  ];
+  let fkActive = 0;
+
+  const TABLE1 = {
+    tasks: { max: 100, unit: "% of tasks", note: "Table 1, solved tasks. The text also says the UR15 solved 13 of 36 tasks, and prints 53% for the generated robots.", rows: [
+      { name: "Ours", value: 53, text: "53%", ours: true },
+      { name: "UR15", value: 36, text: "36%" },
+      { name: "UR20", value: 33, text: "33%" },
+      { name: "ABB2600", value: 28, text: "28%" }
+    ]},
+    goals: { max: 100, unit: "% of goals", note: "Table 1, solved goals, under 1 mm and 1°.", rows: [
+      { name: "Ours", value: 84.38, text: "84.38%", ours: true },
+      { name: "UR15", value: 82.29, text: "82.29%" },
+      { name: "UR20", value: 77.43, text: "77.43%" },
+      { name: "ABB2600", value: 75.69, text: "75.69%" }
+    ]},
+    error: { max: 20.5, unit: "mm", note: "Table 1, average position error.", rows: [
+      { name: "Ours", value: 6.06, text: "6.06 mm", ours: true },
+      { name: "UR15", value: 7.27, text: "7.27 mm" },
+      { name: "UR20", value: 7.62, text: "7.62 mm" },
+      { name: "ABB2600", value: 20.5, text: "20.50 mm" }
+    ]}
+  };
+
+  const TABLE2 = {
+    tasks: { max: 36, note: "Table 2, solved tasks out of 36. The prose calls economic mode two-thirds of the tasks and modular mode half.", rows: [
+      { name: "Free", value: 28, text: "28", ours: true },
+      { name: "Economic", value: 24, text: "24" },
+      { name: "Modular", value: 19, text: "19" }
+    ]},
+    goals: { max: 100, note: "Table 2, solved goals.", rows: [
+      { name: "Free", value: 96.53, text: "96.53%", ours: true },
+      { name: "Economic", value: 92.01, text: "92.01%" },
+      { name: "Modular", value: 84.38, text: "84.38%" }
+    ]},
+    error: { max: 6.06, note: "Table 2, average position error. All compared solutions are collision-free.", rows: [
+      { name: "Free", value: 1, text: "1.00 mm", ours: true },
+      { name: "Economic", value: 1.7, text: "1.70 mm" },
+      { name: "Modular", value: 6.06, text: "6.06 mm" }
+    ]}
+  };
+
+  function clamp(x, a, b) { return Math.min(b, Math.max(a, x)); }
+  function add3(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
+  function sc3(a, s) { return [a[0] * s, a[1] * s, a[2] * s]; }
+
+  function dhMatrix(q, d, a, alpha) {
+    const cq = Math.cos(q), sq = Math.sin(q), ca = Math.cos(alpha), sa = Math.sin(alpha);
+    return [
+      [cq, -sq * ca, sq * sa, a * cq],
+      [sq, cq * ca, -cq * sa, a * sq],
+      [0, sa, ca, d],
+      [0, 0, 0, 1]
+    ];
+  }
+
+  function mul4(A, B) {
+    const C = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
+    for (let i = 0; i < 4; i++) {
+      for (let j = 0; j < 4; j++) {
+        C[i][j] = A[i][0] * B[0][j] + A[i][1] * B[1][j] + A[i][2] * B[2][j] + A[i][3] * B[3][j];
+      }
+    }
+    return C;
+  }
+
+  function chainPoints(links) {
+    let T = [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]];
+    const pts = [[0, 0, 0]];
+    links.forEach((link) => {
+      const origin = [T[0][3], T[1][3], T[2][3]];
+      const x = [T[0][0], T[1][0], T[2][0]];
+      const y = [T[0][1], T[1][1], T[2][1]];
+      const z = [T[0][2], T[1][2], T[2][2]];
+      const p1 = add3(origin, sc3(z, link.d));
+      const p2 = add3(p1, add3(sc3(x, link.a * Math.cos(link.q)), sc3(y, link.a * Math.sin(link.q))));
+      pts.push(p1, p2);
+      T = mul4(T, dhMatrix(link.q, link.d, link.a, link.alpha));
+    });
+    return { pts: pts, end: [T[0][3], T[1][3], T[2][3]] };
+  }
+
+  function project(p) {
+    const sx = (p[0] - p[1]) * Math.cos(Math.PI / 6);
+    const sy = p[2] - (p[0] + p[1]) * Math.sin(Math.PI / 6);
+    return [sx, sy];
+  }
+
+  function prepareCanvas(node) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cssW = Math.max(280, node.clientWidth || 640);
+    const cssH = Math.max(120, node.clientHeight || 220);
+    node.width = Math.floor(cssW * dpr);
+    node.height = Math.floor(cssH * dpr);
+    const c = node.getContext("2d");
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, cssW, cssH);
+    return { ctx: c, w: cssW, h: cssH };
+  }
+
+  function drawChain(node, links) {
+    const view = prepareCanvas(node);
+    const built = chainPoints(links.length ? links : [{ q: 0, d: 0, a: 0, alpha: 0 }]);
+    const proj = built.pts.map(project);
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    proj.forEach((p) => {
+      minX = Math.min(minX, p[0]); minY = Math.min(minY, p[1]);
+      maxX = Math.max(maxX, p[0]); maxY = Math.max(maxY, p[1]);
+    });
+    if (!isFinite(minX)) return;
+    const spanX = Math.max(0.08, maxX - minX);
+    const spanY = Math.max(0.08, maxY - minY);
+    const pad = 28;
+    const scale = Math.min((view.w - pad * 2) / spanX, (view.h - pad * 2) / spanY);
+    const ox = pad + (view.w - pad * 2 - spanX * scale) / 2 - minX * scale;
+    const oy = pad + (view.h - pad * 2 - spanY * scale) / 2 - minY * scale;
+    function xy(i) {
+      return [ox + proj[i][0] * scale, view.h - (oy + proj[i][1] * scale)];
+    }
+    view.ctx.lineCap = "round";
+    view.ctx.lineJoin = "round";
+    for (let i = 0; i < proj.length - 1; i++) {
+      const a = xy(i), b = xy(i + 1);
+      view.ctx.strokeStyle = i % 2 === 0 ? "#1e3a5f" : "#a85b32";
+      view.ctx.lineWidth = i % 2 === 0 ? 8 : 6;
+      view.ctx.beginPath();
+      view.ctx.moveTo(a[0], a[1]);
+      view.ctx.lineTo(b[0], b[1]);
+      view.ctx.stroke();
+    }
+    proj.forEach((_, i) => {
+      if (i % 2 === 1 && i !== proj.length - 1) return;
+      const p = xy(i);
+      view.ctx.fillStyle = i === 0 ? "#243044" : "#e09a3e";
+      view.ctx.beginPath();
+      view.ctx.arc(p[0], p[1], i === 0 ? 7 : 6, 0, Math.PI * 2);
+      view.ctx.fill();
+    });
+  }
+
+  function lcol(sd) {
+    if (sd > T_COL) return 0;
+    return (Math.exp(-sd / T_COL) - Math.exp(-1)) / (1 - Math.exp(-1));
+  }
+
+  function paintCollision() {
+    const sdMm = Number(document.getElementById("sd-slider").value);
+    const sd = sdMm / 1000;
+    const loss = lcol(sd);
+    const node = document.getElementById("col-canvas");
+    const view = prepareCanvas(node);
+    const c = view.ctx;
+    const x0 = 46, x1 = view.w - 16, y0 = 16, y1 = view.h - 28;
+    const sdMin = -20, sdMax = 40;
+    let yMax = 1;
+    for (let mm = sdMin; mm <= 0; mm += 2) yMax = Math.max(yMax, lcol(mm / 1000));
+    function X(mm) { return x0 + (mm - sdMin) / (sdMax - sdMin) * (x1 - x0); }
+    function Y(v) { return y1 - (v / yMax) * (y1 - y0); }
+    c.strokeStyle = "#d9d0c3";
+    c.beginPath();
+    c.moveTo(x0, y0); c.lineTo(x0, y1); c.lineTo(x1, y1); c.stroke();
+    c.strokeStyle = "#a85b32";
+    c.setLineDash([4, 3]);
+    c.beginPath();
+    c.moveTo(X(10), y0); c.lineTo(X(10), y1); c.stroke();
+    c.setLineDash([]);
+    c.beginPath();
+    c.strokeStyle = "#1e3a5f";
+    c.lineWidth = 2;
+    for (let mm = sdMin; mm <= sdMax; mm += 0.5) {
+      const x = X(mm), y = Y(lcol(mm / 1000));
+      if (mm === sdMin) c.moveTo(x, y); else c.lineTo(x, y);
+    }
+    c.stroke();
+    c.fillStyle = "#a85b32";
+    c.beginPath();
+    c.arc(X(sdMm), Y(loss), 4.5, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = "#5c564c";
+    c.font = "12px sans-serif";
+    c.fillText("t = 10 mm", X(10) + 4, y0 + 12);
+    c.fillText("sd (mm)", x1 - 52, y1 + 16);
+    c.fillText("L_col", 8, y0 + 10);
+    const gap = 18 + Math.max(0, sdMm) * 1.1;
+    c.strokeStyle = sd < 0 ? "#8c3a2f" : "#1e3a5f";
+    c.lineWidth = 8;
+    c.lineCap = "round";
+    c.beginPath();
+    c.moveTo(x0, view.h - 14);
+    c.lineTo(x0 + 70, view.h - 14);
+    c.stroke();
+    c.fillStyle = sd <= T_COL * 1000 ? "#e09a3e" : "#9aa7b5";
+    c.beginPath();
+    c.arc(x0 + 70 + gap, view.h - 14, 9, 0, Math.PI * 2);
+    c.fill();
+    document.getElementById("col-readout").textContent =
+      "sd = " + sdMm.toFixed(1) + " mm, t = 10 mm. Equation 3 gives L_col = " + loss.toFixed(3) +
+      ". With w_col = 0.6, the collision term in Equation 1 is " + (W_COL * loss).toFixed(3) +
+      ". Both numbers are the formula at this signed distance." +
+      (sdMm > 10 ? " Past t the penalty is exactly zero." : " At or inside t the penalty is active.");
+  }
+
+  function snapEconomic(link) {
+    let a = link.a;
+    let d = link.d;
+    if (Math.abs(a) < 0.1) a = 0;
+    else a = clamp(a, -0.4, 0.4);
+    if (d < 0.1) d = 0;
+    else d = clamp(d, 0.1, 0.4);
+    const options = [0, Math.PI / 2, -Math.PI / 2];
+    let alpha = options[0];
+    options.forEach((opt) => { if (Math.abs(opt - link.alpha) < Math.abs(alpha - link.alpha)) alpha = opt; });
+    return { q: link.q, d: d, a: a, alpha: alpha, module: link.module };
+  }
+
+  function effectiveLinks() {
+    return fkLinks.map((link) => {
+      if (fkMode.value === "modular") {
+        const mod = MODULES.find((item) => item.id === link.module) || MODULES[0];
+        return { q: link.q, d: mod.d, a: mod.a, alpha: mod.alpha };
+      }
+      if (fkMode.value === "economic") return snapEconomic(link);
+      return { q: link.q, d: clamp(link.d, 0, 0.5), a: clamp(link.a, -0.5, 0.5), alpha: link.alpha };
+    });
+  }
+
+  function paintFk() {
+    const links = effectiveLinks();
+    drawChain(document.getElementById("fk-canvas"), links);
+    const built = chainPoints(links);
+    const end = built.end;
+    let cost = 0;
+    links.forEach((link) => { cost += Math.abs(link.a) + link.d; });
+    const active = links[fkActive];
+    const deg = (rad) => (rad * 180 / Math.PI).toFixed(0);
+    document.getElementById("fk-readout").textContent =
+      "Link " + (fkActive + 1) + " of this drawing: a = " + active.a.toFixed(2) + " m, d = " + active.d.toFixed(2) +
+      " m, α = " + deg(active.alpha) + "°, q = " + deg(active.q) + "°. End of the chain at (" +
+      end.map((v) => v.toFixed(2)).join(", ") + ") m, from the Denavit–Hartenberg map. Table A.2’s hardware cost at these three lengths is Σ(|a| + d) = " +
+      cost.toFixed(2) + " m. These are the slider values, not a robot from the experiments.";
+    document.getElementById("fk-alpha").disabled = fkMode.value === "modular";
+    document.getElementById("fk-a").disabled = fkMode.value === "modular";
+    document.getElementById("fk-d").disabled = fkMode.value === "modular";
+    document.getElementById("fk-modules").hidden = fkMode.value !== "modular";
+  }
+
+  function syncFkSliders() {
+    const link = fkLinks[fkActive];
+    document.getElementById("fk-q").value = String(Math.round(link.q * 180 / Math.PI));
+    document.getElementById("fk-a").value = String(link.a);
+    document.getElementById("fk-d").value = String(link.d);
+    document.getElementById("fk-alpha").value = String(Math.round(link.alpha * 180 / Math.PI));
+    document.querySelectorAll("#fk-modules button").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.module === link.module));
+    });
+    document.querySelectorAll("#fk-links button").forEach((button) => {
+      button.setAttribute("aria-pressed", String(Number(button.dataset.link) === fkActive));
+    });
+  }
+
+  function genCaption() {
+    if (genCount <= 0) {
+      return "Seed. Algorithm 1 draws a seed and initializes parameters from it. The seed is not a link, and line 13 discards it after the last joint. Press Step or Play.";
+    }
+    const seq = SEQUENCES[genMode];
+    const link = seq[genCount - 1];
+    return "Link " + genCount + " of 4. " + link.name + ". Algorithm 1 encodes the chain so far, decodes it with the scene embedding, samples p_mode, applies constraints, and stacks the link. Illustration only.";
+  }
+
+  function paintGen() {
+    const seq = SEQUENCES[genMode].slice(0, genCount);
+    drawChain(document.getElementById("gen-canvas"), seq);
+    document.getElementById("gen-note").textContent = genCaption();
+  }
+
+  function ikGeometry() {
+    return {
+      L1: 0.25,
+      L2: 0.25,
+      goal: [Number(document.getElementById("goal-x").value) / 100, 0.12],
+      obs: [Number(document.getElementById("obs-x").value) / 100, 0.02],
+      obsR: 0.04
+    };
+  }
+
+  function fk2(q, g) {
+    return [
+      g.L1 * Math.cos(q[0]) + g.L2 * Math.cos(q[0] + q[1]),
+      g.L1 * Math.sin(q[0]) + g.L2 * Math.sin(q[0] + q[1])
+    ];
+  }
+
+  function segDist(a, b, c) {
+    const abx = b[0] - a[0], aby = b[1] - a[1];
+    const den = abx * abx + aby * aby || 1e-12;
+    let t = ((c[0] - a[0]) * abx + (c[1] - a[1]) * aby) / den;
+    t = clamp(t, 0, 1);
+    return Math.hypot(c[0] - (a[0] + t * abx), c[1] - (a[1] + t * aby));
+  }
+
+  function signedDist(q, g) {
+    const p0 = [0, 0];
+    const p1 = [g.L1 * Math.cos(q[0]), g.L1 * Math.sin(q[0])];
+    const p2 = fk2(q, g);
+    const d = Math.min(segDist(p0, p1, g.obs), segDist(p1, p2, g.obs));
+    return d - g.obsR - LINK_R;
+  }
+
+  function ikSolutions(g) {
+    const x = g.goal[0], y = g.goal[1];
+    const c2 = (x * x + y * y - g.L1 * g.L1 - g.L2 * g.L2) / (2 * g.L1 * g.L2);
+    if (c2 < -1 || c2 > 1) return [];
+    const out = [];
+    [1, -1].forEach((sign) => {
+      const s2 = sign * Math.sqrt(Math.max(0, 1 - c2 * c2));
+      const q2 = Math.atan2(s2, c2);
+      const q1 = Math.atan2(y, x) - Math.atan2(g.L2 * s2, g.L1 + g.L2 * c2);
+      out.push([q1, q2]);
+    });
+    return out;
+  }
+
+  function poseError(q, g) {
+    const p = fk2(q, g);
+    return Math.hypot(p[0] - g.goal[0], p[1] - g.goal[1]);
+  }
+
+  function taskLoss(q, g) {
+    return W_D * poseError(q, g) + W_COL * lcol(signedDist(q, g));
+  }
+
+  function jacobianStep(q, g) {
+    const p = fk2(q, g);
+    const ex = g.goal[0] - p[0], ey = g.goal[1] - p[1];
+    const s1 = Math.sin(q[0]), c1 = Math.cos(q[0]);
+    const s12 = Math.sin(q[0] + q[1]), c12 = Math.cos(q[0] + q[1]);
+    const j00 = -g.L1 * s1 - g.L2 * s12, j01 = -g.L2 * s12;
+    const j10 = g.L1 * c1 + g.L2 * c12, j11 = g.L2 * c12;
+    const lam = 0.05;
+    const a00 = j00 * j00 + j01 * j01 + lam;
+    const a01 = j00 * j10 + j01 * j11;
+    const a11 = j10 * j10 + j11 * j11 + lam;
+    const det = a00 * a11 - a01 * a01 || 1e-8;
+    const v0 = (a11 * ex - a01 * ey) / det;
+    const v1 = (-a01 * ex + a00 * ey) / det;
+    return [q[0] + 0.45 * (j00 * v0 + j01 * v1), q[1] + 0.45 * (j10 * v0 + j11 * v1)];
+  }
+
+  function adamStep(q, g, moment) {
+    const h = 1e-4;
+    const grad = [0, 1].map((k) => {
+      const qp = q.slice(), qm = q.slice();
+      qp[k] += h; qm[k] -= h;
+      return (taskLoss(qp, g) - taskLoss(qm, g)) / (2 * h);
+    });
+    const b1 = 0.9, b2 = 0.999, lr = 0.05;
+    moment.t += 1;
+    const next = q.slice();
+    for (let k = 0; k < 2; k++) {
+      moment.m[k] = b1 * moment.m[k] + (1 - b1) * grad[k];
+      moment.v[k] = b2 * moment.v[k] + (1 - b2) * grad[k] * grad[k];
+      const mh = moment.m[k] / (1 - Math.pow(b1, moment.t));
+      const vh = moment.v[k] / (1 - Math.pow(b2, moment.t));
+      next[k] -= lr * mh / (Math.sqrt(vh) + 1e-8);
+    }
+    return next;
+  }
+
+  function paintIk() {
+    const g = ikGeometry();
+    const node = document.getElementById("ik-canvas");
+    const view = prepareCanvas(node);
+    const c = view.ctx;
+    const sols = ikSolutions(g);
+    const q = ikState ? ikState.q : (sols[0] || [0.4, 0.8]);
+    const xMin = -0.15, xMax = 0.62, yMin = -0.28, yMax = 0.48;
+    function X(x) { return 16 + (x - xMin) / (xMax - xMin) * (view.w - 32); }
+    function Y(y) { return view.h - 16 - (y - yMin) / (yMax - yMin) * (view.h - 32); }
+    function radiusPx() {
+      return LINK_R / (xMax - xMin) * (view.w - 32);
+    }
+    function strokeArm(qq, color, width) {
+      const p0 = [0, 0];
+      const p1 = [g.L1 * Math.cos(qq[0]), g.L1 * Math.sin(qq[0])];
+      const p2 = fk2(qq, g);
+      c.strokeStyle = color;
+      c.lineWidth = width;
+      c.lineCap = "round";
+      c.beginPath();
+      c.moveTo(X(p0[0]), Y(p0[1]));
+      c.lineTo(X(p1[0]), Y(p1[1]));
+      c.lineTo(X(p2[0]), Y(p2[1]));
+      c.stroke();
+    }
+    sols.forEach((sol, index) => {
+      if (ikState && ikState.phase !== "heads") return;
+      strokeArm(sol, index === 0 ? "rgba(30,58,95,0.35)" : "rgba(168,91,50,0.45)", 3);
+    });
+    c.fillStyle = "rgba(224,154,62,0.25)";
+    c.beginPath();
+    c.arc(X(g.obs[0]), Y(g.obs[1]), (g.obsR + T_COL) / (xMax - xMin) * (view.w - 32), 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = "#c98512";
+    c.beginPath();
+    c.arc(X(g.obs[0]), Y(g.obs[1]), g.obsR / (xMax - xMin) * (view.w - 32), 0, Math.PI * 2);
+    c.fill();
+    const pr = radiusPx();
+    c.strokeStyle = "rgba(30,58,95,0.18)";
+    c.lineWidth = pr * 2;
+    strokeArm(q, "rgba(30,58,95,0.18)", pr * 2);
+    strokeArm(q, "#1e3a5f", 3);
+    c.fillStyle = "#8c3a2f";
+    c.beginPath();
+    c.arc(X(g.goal[0]), Y(g.goal[1]), 5, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = "#243044";
+    c.beginPath();
+    c.arc(X(0), Y(0), 5, 0, Math.PI * 2);
+    c.fill();
+    const errMm = poseError(q, g) * 1000;
+    const sdMm = signedDist(q, g) * 1000;
+    const loss = lcol(signedDist(q, g));
+    let phase = "Two analytic solutions are drawn faintly when the refinement is reset. They stand in for two heads. The filled arm is the one being refined.";
+    if (!sols.length) phase = "This goal is outside the 0.50 m reach of the two 0.25 m links, so there is no inverse-kinematics solution in the drawing.";
+    else if (ikState) phase = ikState.label;
+    document.getElementById("ik-readout").textContent =
+      phase + " In this drawing the position error is " + errMm.toFixed(1) + " mm and the signed distance is " +
+      sdMm.toFixed(1) + " mm. Equation 3 at that distance, with t = 10 mm, is L_col = " + loss.toFixed(3) +
+      ". The task loss used here is " + taskLoss(q, g).toFixed(3) + ". None of these readings is a number from Section 5.";
+  }
+
+  function stopIk() {
+    if (ikTimer) window.clearInterval(ikTimer);
+    ikTimer = 0;
+    document.getElementById("ik-play").textContent = "Play refinement";
+  }
+
+  function resetIk() {
+    stopIk();
+    const g = ikGeometry();
+    const sols = ikSolutions(g);
+    ikState = sols.length ? {
+      q: [0.25, 0.55],
+      phase: "heads",
+      label: "Reset. The faint arms are the two analytic solutions. Play runs a pose-only Jacobian from a coarse guess, then Adam on pose and collision."
+    } : null;
+    paintIk();
+  }
+
+  function playIk() {
+    if (ikTimer) { stopIk(); return; }
+    const g0 = ikGeometry();
+    if (!ikSolutions(g0).length) { resetIk(); return; }
+    ikState = {
+      q: [0.25, 0.55],
+      phase: "jacobian",
+      step: 0,
+      moment: { m: [0, 0], v: [0, 0], t: 0 },
+      label: "Jacobian stage. Pose only, as in the first refinement of Section 3.6. Collision does not enter this update."
+    };
+    document.getElementById("ik-play").textContent = "Pause";
+    ikTimer = window.setInterval(() => {
+      const g = ikGeometry();
+      if (ikState.phase === "jacobian") {
+        ikState.q = jacobianStep(ikState.q, g);
+        ikState.step += 1;
+        if (ikState.step >= 18) {
+          ikState.phase = "adam";
+          ikState.step = 0;
+          ikState.moment = { m: [0, 0], v: [0, 0], t: 0 };
+          ikState.label = "Adam stage. Finite-difference steps on position error and Equation 3 together, standing in for the analytic Adam warm-start in Section 3.6.";
+        }
+      } else {
+        ikState.q = adamStep(ikState.q, g, ikState.moment);
+        ikState.step += 1;
+        if (ikState.step >= 28) {
+          ikState.label = "Both stages have run on this drawing. Move a slider to change the goal or the obstacle, then play again.";
+          stopIk();
+        }
+      }
+      paintIk();
+    }, 70);
+  }
+
+  function paintAtan() {
+    const x = Number(document.getElementById("atan-x").value) / 100;
+    const y = Number(document.getElementById("atan-y").value) / 100;
+    const q = Math.atan2(y, x);
+    const node = document.getElementById("atan-canvas");
+    const view = prepareCanvas(node);
+    const c = view.ctx;
+    const cx = view.w * 0.32, cy = view.h * 0.55, r = Math.min(70, view.h * 0.38);
+    c.strokeStyle = "#d9d0c3";
+    c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.stroke();
+    c.beginPath(); c.moveTo(cx - r, cy); c.lineTo(cx + r, cy); c.moveTo(cx, cy - r); c.lineTo(cx, cy + r); c.stroke();
+    const px = cx + x * r, py = cy - y * r;
+    c.strokeStyle = "#a85b32";
+    c.lineWidth = 2;
+    c.beginPath(); c.moveTo(cx, cy); c.lineTo(px, py); c.stroke();
+    c.fillStyle = "#1e3a5f";
+    c.beginPath(); c.arc(px, py, 5, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "#5c564c";
+    c.font = "13px sans-serif";
+    c.fillText("q = atan2(y, x)", cx + r + 24, cy);
+    document.getElementById("atan-readout").textContent =
+      "x = " + x.toFixed(2) + ", y = " + y.toFixed(2) + ". Section 3.5 gives q = atan2(y, x) = " +
+      q.toFixed(3) + " rad (" + (q * 180 / Math.PI).toFixed(1) + "°), inside [−π, π]. This pair is the slider, not a network output from the paper.";
+  }
+
+  function paintSym() {
+    const deg = Number(document.getElementById("sym-slider").value);
+    const phi = deg * Math.PI / 180;
+    const expr = (1 - Math.cos(phi)) / 2;
+    document.getElementById("sym-readout").textContent =
+      "φ = " + deg.toFixed(1) + "°. If that is the angle between z axes, Equation 9 equals (1 − cos φ) / 2 = " +
+      expr.toFixed(4) + ". The residual angle the paper reports is φ itself. At the hardware trial’s 3.4°, the formula gives " +
+      ((1 - Math.cos(3.4 * Math.PI / 180)) / 2).toFixed(4) + ". That value is the expression, not an extra measurement.";
+  }
+
+  function renderBars(host, rows, max) {
+    host.replaceChildren();
+    rows.forEach((row) => {
+      const line = document.createElement("div");
+      line.className = "bar-row";
+      const name = document.createElement("span");
+      name.textContent = row.name;
+      const track = document.createElement("div");
+      track.className = "track";
+      const fill = document.createElement("div");
+      fill.className = "fill" + (row.ours ? " ours" : "");
+      const pct = max > 0 ? clamp((row.value / max) * 100, 0, 100) : 0;
+      fill.style.width = pct + "%";
+      track.appendChild(fill);
+      const num = document.createElement("span");
+      num.className = "num";
+      num.textContent = row.text;
+      line.append(name, track, num);
+      host.appendChild(line);
+    });
+  }
+
+  function paintTable(which, metric) {
+    const spec = (which === "t1" ? TABLE1 : TABLE2)[metric];
+    renderBars(document.getElementById(which + "-bars"), spec.rows, spec.max);
+    document.getElementById(which + "-note").textContent = spec.note;
+  }
+
+  function paintTime() {
+    const rows = [
+      { name: "Generate 8 robots", text: "283 ms", sec: 0.283, ours: true },
+      { name: "Optimize those 8", text: "6.71 s", sec: 6.71, ours: true },
+      { name: "Genetic algorithm", text: "59 min", sec: 59 * 60, ours: false },
+      { name: "Brute force", text: "71 min", sec: 71 * 60, ours: false }
+    ];
+    const logs = rows.map((row) => Math.log10(row.sec));
+    const min = Math.min.apply(null, logs);
+    const max = Math.max.apply(null, logs);
+    const span = max - min || 1;
+    renderBars(document.getElementById("time-bars"), rows.map((row) => ({
+      name: row.name,
+      value: (Math.log10(row.sec) - min) / span * 100 + 8,
+      text: row.text,
+      ours: row.ours
+    })), 108);
+  }
+
+  function paintPercentiles() {
+    renderBars(document.getElementById("pct-bars"), [
+      { name: "Ours, average", value: 98.2, text: "98.2", ours: true },
+      { name: "Ours, lowest task", value: 87.0, text: "87.0", ours: true },
+      { name: "Genetic algorithm, average", value: 89.4, text: "89.4" },
+      { name: "Genetic algorithm, lowest", value: 45.9, text: "45.9" }
+    ], 100);
+  }
+
+  function paintWorkspace() {
+    renderBars(document.getElementById("ws-bars"), [
+      { name: "6-DOF, position only", value: 1000, text: "all 1000", ours: true },
+      { name: "5-DOF, position only", value: 958, text: "958", ours: true },
+      { name: "6-DOF, symmetry", value: 937, text: "937", ours: true }
+    ], 1000);
+    renderBars(document.getElementById("ws-pct"), [
+      { name: "6-DOF, full pose", value: 91.5, text: "91.5%", ours: true },
+      { name: "5-DOF, symmetry", value: 47.3, text: "47.3%", ours: true }
+    ], 100);
+  }
+
+  function paintObs(slice) {
+    if (slice === "best") {
+      renderBars(document.getElementById("obs-bars"), [
+        { name: "4-DOF, best", value: 6.3, text: "6.3 mm", ours: true },
+        { name: "3-DOF, best", value: 26.5, text: "26.5 mm" }
+      ], 26.5);
+      document.getElementById("obs-note").textContent = "Obstacle-free case, best robot after optimization. Section 5.2 calls 6.3 mm a 4× improvement on 26.5 mm.";
+    } else {
+      renderBars(document.getElementById("obs-bars"), [
+        { name: "4-DOF, before", value: 26.9, text: "26.9%" },
+        { name: "4-DOF, after", value: 64.4, text: "64.4%", ours: true },
+        { name: "3-DOF, before", value: 55.6, text: "55.6%" },
+        { name: "3-DOF, after", value: 75.0, text: "75.0%", ours: true }
+      ], 100);
+      document.getElementById("obs-note").textContent = "Share of designs that are collision-free at 32 obstacles, before and after the gradient step. The “after” rates are the 64.4% and 75.0% in the same paragraph.";
+    }
+  }
+
+  function paintEncoder(metric) {
+    if (metric === "free") {
+      renderBars(document.getElementById("enc-bars"), [
+        { name: "Set transformer", value: 95.06, text: "95.06%", ours: true },
+        { name: "Feedforward", value: 87.33, text: "87.33%" }
+      ], 100);
+      document.getElementById("enc-note").textContent = "Collision-free UR20 configurations on 10,000 obstacle scenes.";
+    } else {
+      renderBars(document.getElementById("enc-bars"), [
+        { name: "Set transformer", value: 6.32, text: "6.32 cm", ours: true },
+        { name: "Feedforward", value: 12.66, text: "12.66 cm" }
+      ], 12.66);
+      document.getElementById("enc-note").textContent = "Mean absolute error of the minimum signed distance from query points to obstacles. The paper also says position error improves by 30%, and that orientation error stays comparable.";
+    }
+  }
+
+  function queriesOf(stop) {
+    return (stop.dataset.query || "").split("|").filter(Boolean);
+  }
+
+  function setActive(stop) {
+    stops.forEach((item) => item.classList.toggle("active", item === stop));
+    toc.querySelectorAll("button").forEach((button, index) => {
+      button.classList.toggle("on", stops[index] === stop);
+    });
+    const index = stops.indexOf(stop);
+    const next = document.getElementById("next-stop");
+    const prev = document.getElementById("prev-stop");
+    next.disabled = index >= stops.length - 1;
+    prev.disabled = index <= 0;
+    next.textContent = index < stops.length - 1 ? "Next · " + stops[index + 1].querySelector("h2").textContent : "End of the tour";
+    prev.textContent = "Previous";
+  }
+
+  function focusStop(stop) {
+    pin = stop;
+    follow = true;
+    paintFollow();
+    setActive(stop);
+    stop.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    showPaper(Number(stop.dataset.page), stop.dataset.label, queriesOf(stop));
+    window.setTimeout(() => { if (pin === stop) pin = null; }, 900);
+  }
+
+  function paintFollow() {
+    followBtn.textContent = follow ? "Following the tour" : "Follow the tour";
+    followBtn.classList.toggle("follow-off", !follow);
+  }
+
+  function highlight(items, viewport, queries) {
+    highlights.replaceChildren();
+    if (!queries || !queries.length) return 0;
+    let norm = "";
+    const map = [];
+    items.forEach((item, index) => {
+      if (!item.str) return;
+      const piece = item.str.toLowerCase().replace(/\u00ad/g, "");
+      for (const ch of piece) {
+        if (/\s/.test(ch)) {
+          if (!norm.endsWith(" ")) { norm += " "; map.push(index); }
+        } else {
+          norm += ch;
+          map.push(index);
+        }
+      }
+      if (norm && !norm.endsWith(" ")) { norm += " "; map.push(index); }
+    });
+    const compact = norm.replace(/\s+/g, "");
+    const compactMap = [];
+    for (let i = 0; i < norm.length; i++) if (norm[i] !== " ") compactMap.push(map[i]);
+    let found = null;
+    let useCompact = false;
+    for (const query of queries) {
+      const needle = query.toLowerCase().replace(/\s+/g, " ").trim();
+      const at = norm.indexOf(needle);
+      if (at >= 0) { found = { at: at, end: at + needle.length }; break; }
+      const tight = needle.replace(/\s+/g, "");
+      const at2 = compact.indexOf(tight);
+      if (at2 >= 0) { found = { at: at2, end: at2 + tight.length }; useCompact = true; break; }
+    }
+    if (!found) return 0;
+    const indexMap = useCompact ? compactMap : map;
+    const seen = new Set();
+    for (let i = found.at; i < found.end && i < indexMap.length; i++) seen.add(indexMap[i]);
+    let first = null;
+    seen.forEach((index) => {
+      const item = items[index];
+      if (!item) return;
+      const tx = pdfjsLib.Util.transform(viewport.transform, item.transform);
+      const fontHeight = Math.hypot(tx[2], tx[3]) || 10;
+      const mark = document.createElement("div");
+      mark.className = "hl";
+      mark.style.left = tx[4] + "px";
+      mark.style.top = (tx[5] - fontHeight) + "px";
+      mark.style.width = Math.max(4, (item.width || 0) * viewport.scale) + "px";
+      mark.style.height = (fontHeight * 1.15) + "px";
+      highlights.appendChild(mark);
+      if (!first) first = mark;
+    });
+    if (first) {
+      const sheet = document.getElementById("sheet");
+      const maxScroll = Math.max(0, sheet.offsetHeight - stage.clientHeight + 8);
+      const target = Math.min(maxScroll, Math.max(0, first.offsetTop - 36));
+      const viewTop = stage.scrollTop;
+      const viewBottom = viewTop + stage.clientHeight;
+      if (first.offsetTop < viewTop + 12 || first.offsetTop > viewBottom - 48) {
+        stage.scrollTo({ top: target, behavior: "auto" });
+      }
+    }
+    return highlights.childElementCount;
+  }
+
+  async function renderPage(pageNumber, label, queries) {
+    if (!pdfDoc) return null;
+    const page = Math.min(pdfDoc.numPages, Math.max(1, pageNumber));
+    const gen = ++renderGen;
+    currentPage = page;
+    pageInput.value = String(page);
+    pageLabel.textContent = label || ("Page " + page);
+    const pdfPage = await pdfDoc.getPage(page);
+    if (gen !== renderGen) return;
+    const base = pdfPage.getViewport({ scale: 1 });
+    const scale = Math.max(0.6, (stage.clientWidth - 28) / base.width);
+    const viewport = pdfPage.getViewport({ scale: scale });
+    const outputScale = Math.min(window.devicePixelRatio || 1, 2);
+    const cssWidth = Math.floor(viewport.width) + "px";
+    const cssHeight = Math.floor(viewport.height) + "px";
+    buffer.width = Math.floor(viewport.width * outputScale);
+    buffer.height = Math.floor(viewport.height * outputScale);
+    if (renderTask) { renderTask.cancel(); renderTask = null; }
+    renderTask = pdfPage.render({
+      canvasContext: bufferCtx,
+      viewport: viewport,
+      transform: outputScale !== 1 ? [outputScale, 0, 0, outputScale, 0, 0] : null
+    });
+    try {
+      await renderTask.promise;
+    } catch (err) {
+      if (err && err.name === "RenderingCancelledException") return;
+      throw err;
+    }
+    if (gen !== renderGen) return;
+    canvas.width = buffer.width;
+    canvas.height = buffer.height;
+    canvas.style.width = cssWidth;
+    canvas.style.height = cssHeight;
+    highlights.style.width = cssWidth;
+    highlights.style.height = cssHeight;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(buffer, 0, 0);
+    const text = await pdfPage.getTextContent();
+    if (gen !== renderGen) return;
+    const marks = highlight(text.items, viewport, queries || []);
+    ring.classList.add("on");
+    canvas.setAttribute("aria-label", "Page " + page + " of " + pdfDoc.numPages + (label ? ", " + label : ""));
+    statusEl.textContent = "";
+    window.__rgd.page = page;
+    window.__rgd.highlights = marks;
+    return marks;
+  }
+
+  function showPaper(page, label, queries) {
+    window.clearTimeout(followTimer);
+    Promise.resolve(renderPage(page, label, queries)).catch((err) => {
+      if (err && err.name === "RenderingCancelledException") return;
+      statusEl.textContent = "Could not draw that page. " + (err && err.message ? err.message : "");
+    });
+  }
+
+  function stepPage(delta) {
+    follow = false;
+    paintFollow();
+    showPaper(currentPage + delta, "Page " + (currentPage + delta), []);
+  }
+
+  function wireTerms(root) {
+    root.querySelectorAll(".terms").forEach((group) => {
+      const note = document.getElementById(group.dataset.note);
+      group.querySelectorAll("button").forEach((button) => {
+        button.addEventListener("click", () => {
+          group.querySelectorAll("button").forEach((other) => other.setAttribute("aria-pressed", "false"));
+          button.setAttribute("aria-pressed", "true");
+          if (note) note.textContent = button.dataset.note || "";
+        });
+      });
+    });
+  }
+
+  function buildToc() {
+    stops.forEach((stop) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = stop.querySelector("h2").textContent;
+      button.addEventListener("click", () => focusStop(stop));
+      toc.appendChild(button);
+    });
+  }
+
+  function bindDemos() {
+    const linkHost = document.getElementById("fk-links");
+    const modHost = document.getElementById("fk-modules");
+    fkLinks.forEach((_, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.link = String(index);
+      button.textContent = "Link " + (index + 1);
+      button.addEventListener("click", () => { fkActive = index; syncFkSliders(); paintFk(); });
+      linkHost.appendChild(button);
+    });
+    MODULES.forEach((mod) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.module = mod.id;
+      button.textContent = mod.name;
+      button.addEventListener("click", () => {
+        fkLinks[fkActive].module = mod.id;
+        syncFkSliders();
+        paintFk();
+      });
+      modHost.appendChild(button);
+    });
+    document.getElementById("fk-modes").addEventListener("click", (event) => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      fkMode.value = button.dataset.mode;
+      document.querySelectorAll("#fk-modes button").forEach((item) => item.setAttribute("aria-pressed", "false"));
+      button.setAttribute("aria-pressed", "true");
+      paintFk();
+    });
+    ["fk-q", "fk-a", "fk-d", "fk-alpha"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", () => {
+        const link = fkLinks[fkActive];
+        link.q = Number(document.getElementById("fk-q").value) * Math.PI / 180;
+        link.a = Number(document.getElementById("fk-a").value);
+        link.d = Number(document.getElementById("fk-d").value);
+        link.alpha = Number(document.getElementById("fk-alpha").value) * Math.PI / 180;
+        paintFk();
+      });
+    });
+    document.getElementById("gen-modes").addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-mode]");
+      if (!button) return;
+      genMode = button.dataset.mode;
+      genCount = 0;
+      document.querySelectorAll("#gen-modes button[data-mode]").forEach((item) => item.setAttribute("aria-pressed", "false"));
+      button.setAttribute("aria-pressed", "true");
+      paintGen();
+    });
+    document.getElementById("gen-step").addEventListener("click", () => {
+      window.clearInterval(genTimer); genTimer = 0;
+      document.getElementById("gen-play").textContent = "Play";
+      genCount = (genCount + 1) % 5;
+      paintGen();
+    });
+    document.getElementById("gen-play").addEventListener("click", () => {
+      if (genTimer) {
+        window.clearInterval(genTimer); genTimer = 0;
+        document.getElementById("gen-play").textContent = "Play";
+        return;
+      }
+      document.getElementById("gen-play").textContent = "Pause";
+      if (genCount >= 4) genCount = 0;
+      paintGen();
+      genTimer = window.setInterval(() => {
+        genCount += 1;
+        if (genCount > 4) {
+          window.clearInterval(genTimer); genTimer = 0;
+          genCount = 4;
+          document.getElementById("gen-play").textContent = "Play";
+        }
+        paintGen();
+      }, 700);
+    });
+    document.getElementById("sd-slider").addEventListener("input", paintCollision);
+    document.getElementById("atan-x").addEventListener("input", paintAtan);
+    document.getElementById("atan-y").addEventListener("input", paintAtan);
+    document.getElementById("sym-slider").addEventListener("input", paintSym);
+    document.getElementById("goal-x").addEventListener("input", () => { resetIk(); });
+    document.getElementById("obs-x").addEventListener("input", () => { resetIk(); });
+    document.getElementById("ik-play").addEventListener("click", playIk);
+    document.getElementById("ik-reset").addEventListener("click", resetIk);
+    document.getElementById("t1-choices").addEventListener("click", (event) => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      document.querySelectorAll("#t1-choices button").forEach((item) => item.setAttribute("aria-pressed", "false"));
+      button.setAttribute("aria-pressed", "true");
+      paintTable("t1", button.dataset.metric);
+    });
+    document.getElementById("t2-choices").addEventListener("click", (event) => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      document.querySelectorAll("#t2-choices button").forEach((item) => item.setAttribute("aria-pressed", "false"));
+      button.setAttribute("aria-pressed", "true");
+      paintTable("t2", button.dataset.metric);
+    });
+    document.getElementById("obs-choices").addEventListener("click", (event) => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      document.querySelectorAll("#obs-choices button").forEach((item) => item.setAttribute("aria-pressed", "false"));
+      button.setAttribute("aria-pressed", "true");
+      paintObs(button.dataset.slice);
+    });
+    document.getElementById("enc-choices").addEventListener("click", (event) => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      document.querySelectorAll("#enc-choices button").forEach((item) => item.setAttribute("aria-pressed", "false"));
+      button.setAttribute("aria-pressed", "true");
+      paintEncoder(button.dataset.metric);
+    });
+    syncFkSliders();
+    paintFk();
+    paintGen();
+    paintCollision();
+    paintAtan();
+    paintSym();
+    resetIk();
+    paintTable("t1", "tasks");
+    paintTable("t2", "tasks");
+    paintTime();
+    paintPercentiles();
+    paintWorkspace();
+    paintObs("clear");
+    paintEncoder("obs");
+    wireTerms(document);
+    buildToc();
+    setActive(stops[0]);
+  }
+
+  let hold = false;
+
+  function jumpTo(page, label, queries) {
+    hold = true;
+    follow = true;
+    paintFollow();
+    showPaper(page, label, queries);
+    window.setTimeout(() => { hold = false; }, 1600);
+  }
+
+  document.getElementById("goto-a2").addEventListener("click", () => jumpTo(21, "Table A.2", ["Threshold", "10"]));
+  document.getElementById("goto-fig5").addEventListener("click", () => jumpTo(9, "Figure 5", ["Figure 5"]));
+  document.getElementById("goto-a6").addEventListener("click", () => jumpTo(22, "Appendix A.6", ["117649", "83.0"]));
+  document.getElementById("goto-fig8").addEventListener("click", () => jumpTo(13, "Figure 8", ["Figure 8"]));
+  document.getElementById("goto-fig10").addEventListener("click", () => jumpTo(14, "Figure 10", ["Figure 10"]));
+
+  stops.forEach((stop) => {
+    stop.querySelector(".jump").addEventListener("click", () => focusStop(stop));
+  });
+  document.getElementById("prev-page").addEventListener("click", () => stepPage(-1));
+  document.getElementById("next-page").addEventListener("click", () => stepPage(1));
+  pageInput.addEventListener("change", () => {
+    follow = false;
+    paintFollow();
+    showPaper(Number(pageInput.value), "Page " + pageInput.value, []);
+  });
+  followBtn.addEventListener("click", () => {
+    follow = !follow;
+    paintFollow();
+    if (follow) {
+      const active = document.querySelector(".stop.active") || stops[0];
+      showPaper(Number(active.dataset.page), active.dataset.label, queriesOf(active));
+    }
+  });
+  document.getElementById("next-stop").addEventListener("click", () => {
+    const index = stops.findIndex((stop) => stop.classList.contains("active"));
+    if (index >= 0 && index < stops.length - 1) focusStop(stops[index + 1]);
+  });
+  document.getElementById("prev-stop").addEventListener("click", () => {
+    const index = stops.findIndex((stop) => stop.classList.contains("active"));
+    if (index > 0) focusStop(stops[index - 1]);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.target.closest("input, select, textarea, button")) return;
+    if (event.key === "ArrowRight") { event.preventDefault(); stepPage(1); }
+    if (event.key === "ArrowLeft") { event.preventDefault(); stepPage(-1); }
+  });
+
+  document.getElementById("tour").addEventListener("scroll", () => {
+    if (!follow || pin || hold) return;
+    window.clearTimeout(followTimer);
+    followTimer = window.setTimeout(() => {
+      const root = document.getElementById("tour");
+      const rootTop = root.getBoundingClientRect().top;
+      let best = stops[0];
+      stops.forEach((stop) => {
+        if (stop.getBoundingClientRect().top - rootTop <= 80) best = stop;
+      });
+      if (best.classList.contains("active")) return;
+      setActive(best);
+      showPaper(Number(best.dataset.page), best.dataset.label, queriesOf(best));
+    }, 180);
+  }, { passive: true });
+
+  window.__rgd = { page: 1, highlights: 0, ready: false, errors: [] };
+  window.addEventListener("error", (event) => {
+    window.__rgd.errors.push(String(event.message || "error"));
+  });
+  window.addEventListener("unhandledrejection", (event) => {
+    const reason = event.reason;
+    window.__rgd.errors.push(String(reason && reason.message ? reason.message : reason));
+  });
+
+  bindDemos();
+  paintFollow();
+  requestAnimationFrame(() => {
+    paintFk();
+    paintGen();
+    paintCollision();
+    paintAtan();
+    paintIk();
+  });
+
+  if (!window.pdfjsLib) {
+    statusEl.textContent = "PDF.js did not load. Open the PDF directly: " + PDF_URL;
+  } else {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = workerSrc;
+    const task = pdfjsLib.getDocument({ url: PDF_URL, withCredentials: false });
+    task.onProgress = (progress) => {
+      if (progress.total) {
+        statusEl.textContent = "Loading the PDF from arXiv… " + Math.min(100, Math.round((progress.loaded / progress.total) * 100)) + "%";
+      }
+    };
+    task.promise.then((doc) => {
+      pdfDoc = doc;
+      pageCountEl.textContent = String(doc.numPages);
+      pageInput.max = String(doc.numPages);
+      const first = stops[0];
+      return renderPage(1, first.dataset.label, queriesOf(first));
+    }).then(() => {
+      window.__rgd.ready = true;
+    }).catch((err) => {
+      statusEl.textContent = "The arXiv PDF could not be fetched in this browser (" + (err && err.message ? err.message : "network error") + "). Open it at " + PDF_URL + ".";
+      window.__rgd.ready = false;
+    });
+  }
+
+  let resizeTimer = 0;
+  window.addEventListener("resize", () => {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => {
+      paintFk(); paintGen(); paintCollision(); paintAtan(); paintIk();
+      const active = document.querySelector(".stop.active") || stops[0];
+      if (pdfDoc && follow) showPaper(Number(active.dataset.page), active.dataset.label, queriesOf(active));
+      else if (pdfDoc) showPaper(currentPage, pageLabel.textContent, []);
+    }, 150);
+  });
+})();
+  </script>
+</body>
+</html>
