@@ -4,166 +4,129 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rapid generative design — a reading tour</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231e3a5f'/%3E%3Cpath d='M3 12 L8 3 L13 12' fill='none' stroke='%23e7d7c3' stroke-width='1.6'/%3E%3C/svg%3E">
-  <meta name="description" content="Interactive reading tour of Rapid generative design of task-tailored manipulators (arXiv:2509.13077): the PDF beside live diagrams of link generation, differentiable kinematics, and the printed results.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='2' fill='%23f4b6c6'/%3E%3C/svg%3E">
+  <meta name="description" content="Reading tour of Rapid generative design of task-tailored manipulators: the arXiv PDF beside an AI-by-Hand style diagram of the designer and kinematics networks.">
   <!--
-    Reading layout follows Paper Tour by Nikolas Rauscher (MIT): the original
-    document stays visible beside highlights and interactive visuals.
-    This page is static. No server, account, or model API.
-    PDF.js 3.11.174, Apache-2.0, Mozilla: vendor/pdf.min.js.
-    The paper PDF is streamed from arXiv and is not stored here.
+    Side-by-side reading follows Paper Tour (Nikolas Rauscher, MIT).
+    The right column follows the clean block-diagram style of AI by Hand
+    (byhand.ai). It is not that app, and it does not copy those figures.
+    PDF.js 3.11.174, Apache-2.0. The paper PDF is streamed from arXiv.
   -->
   <style>
     :root {
       color-scheme: light;
-      --ink: #1c1915;
-      --muted: #5c564c;
-      --line: #e3d9c8;
-      --paper: #f4efe6;
-      --card: #fffdf8;
-      --stage: #1a2330;
-      --stage-2: #243044;
-      --navy: #1e3a5f;
-      --navy-soft: #e7eef6;
-      --copper: #a85b32;
-      --copper-soft: rgba(232, 164, 74, 0.48);
-      --shadow: 0 18px 50px rgba(24, 32, 48, 0.22);
-      --sans: "Avenir Next", "Segoe UI", Helvetica, Arial, sans-serif;
-      --serif: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+      --ink: #1a1a1a;
+      --muted: #5c5c5c;
+      --line: #e4e4e4;
+      --paper: #f7f7f5;
+      --card: #fff;
+      --stage: #1c1c1c;
+      --pink: #f8d0dc;
+      --pink-line: #e7a3b5;
+      --gray: #f3f4f6;
+      --teal: #cfeedd;
+      --teal-line: #7dbea4;
+      --sans: "Segoe UI", "Avenir Next", Helvetica, Arial, sans-serif;
+      --mono: "IBM Plex Mono", "ui-monospace", "SFMono-Regular", Menlo, Consolas, monospace;
     }
     * { box-sizing: border-box; }
     html, body { height: 100%; }
     body {
-      margin: 0;
-      color: var(--ink);
-      background: var(--paper);
-      font-family: var(--serif);
-      display: grid;
-      grid-template-rows: auto minmax(0, 1fr);
+      margin: 0; color: var(--ink); background: var(--paper);
+      font-family: var(--sans); display: grid; grid-template-rows: auto minmax(0, 1fr);
     }
-    button, input, select { font: inherit; color: inherit; }
+    button, input { font: inherit; color: inherit; }
     button { cursor: pointer; }
-    a { color: var(--navy); }
+    a { color: #1e3a5f; }
     .top {
-      display: flex; gap: 1.25rem; align-items: center; justify-content: space-between;
-      padding: 0.55rem 1rem; border-bottom: 1px solid var(--line); background: #fffdf8;
+      display: flex; gap: 1rem; align-items: center; justify-content: space-between;
+      padding: 0.45rem 0.9rem; border-bottom: 1px solid var(--line); background: #fff;
     }
-    .top h1 { margin: 0; font-size: 1.05rem; font-weight: 600; }
-    .top p { margin: 0; color: var(--muted); font-size: 0.82rem; }
-    .top nav { display: flex; flex-wrap: wrap; gap: 0.75rem; font-family: var(--sans); font-size: 0.78rem; }
+    .top h1 { margin: 0; font-size: 1rem; font-weight: 650; }
+    .top p { margin: 0; color: var(--muted); font-size: 0.75rem; }
+    .top nav { display: flex; flex-wrap: wrap; gap: 0.7rem; font-size: 0.75rem; }
     .split { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(22rem, 0.95fr); min-height: 0; }
-    .pdf-col {
-      background: var(--stage); color: #f4efe6;
-      display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0;
-    }
+    .pdf-col { background: var(--stage); color: #f4efe6; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; }
     .pdf-bar, .pdf-foot {
-      display: flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0.7rem;
-      background: var(--stage-2); font-family: var(--sans); font-size: 0.78rem;
+      display: flex; align-items: center; gap: 0.45rem; padding: 0.4rem 0.65rem;
+      background: #2a2a2a; font-size: 0.75rem;
     }
-    .pdf-bar strong { font-weight: 600; }
     .pdf-bar .spacer { flex: 1; }
     .pdf-bar button {
-      background: transparent; border: 1px solid rgba(244, 239, 230, 0.35);
-      color: inherit; border-radius: 999px; padding: 0.2rem 0.7rem;
+      background: transparent; border: 1px solid rgba(255,255,255,0.3); color: inherit;
+      border-radius: 999px; padding: 0.15rem 0.6rem;
     }
-    .pdf-bar button:hover { border-color: #e8a44a; }
     .pdf-bar input[type="number"] {
-      width: 3.2rem; background: transparent; border: 1px solid rgba(244, 239, 230, 0.35);
-      border-radius: 8px; padding: 0.15rem 0.3rem; color: #f4efe6;
+      width: 3rem; background: transparent; border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 8px; color: inherit; padding: 0.1rem 0.25rem;
     }
-    .follow-off { color: #e8a44a; }
-    .stage { overflow: auto; min-height: 0; padding: 1rem 0 1.5rem; }
-    .sheet { position: relative; margin: 0 auto; width: fit-content; background: white; box-shadow: var(--shadow); }
-    .sheet canvas { display: block; background: #fff; }
+    .stage { overflow: auto; min-height: 0; padding: 0.8rem 0 1.2rem; }
+    .sheet { position: relative; margin: 0 auto; width: fit-content; background: #fff; box-shadow: 0 16px 40px rgba(0,0,0,0.25); }
+    .sheet canvas { display: block; }
     #highlights, .page-ring { position: absolute; inset: 0; pointer-events: none; }
-    .hl { position: absolute; background: var(--copper-soft); mix-blend-mode: multiply; border-radius: 2px; }
-    .page-ring { border: 3px solid transparent; transition: border-color 0.2s ease; }
-    .page-ring.on { border-color: #e09a3e; }
-    .pdf-status, .pdf-foot { color: #d9d0c3; }
+    .hl { position: absolute; background: rgba(248, 180, 198, 0.55); mix-blend-mode: multiply; border-radius: 2px; }
+    .page-ring { border: 3px solid transparent; }
+    .page-ring.on { border-color: #e7a3b5; }
+    .pdf-status, .pdf-foot { color: #ddd; }
     .pdf-foot { line-height: 1.35; }
-    .tour { overflow: auto; min-height: 0; background: var(--paper); }
-    .tour-inner { padding: 0.85rem 1rem 4.5rem; max-width: 48rem; }
-    .legend { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.35rem 0 0.7rem; }
-    .toc { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0 0 0.4rem; }
-    .toc button, .jump, .stepper button, .choices button, .nextbar button, .tabs button, .kpi {
-      border: 1px solid var(--line); background: var(--card); color: var(--ink);
-      font-family: var(--sans); font-size: 0.72rem; border-radius: 999px; padding: 0.2rem 0.65rem;
+    .byhand {
+      min-height: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto;
+      background: #fbfbfa; padding: 0.55rem 0.75rem 0.4rem;
     }
-    .toc button.on, .stepper button[aria-pressed="true"], .choices button[aria-pressed="true"], .tabs button[aria-pressed="true"] {
-      background: var(--navy); color: white; border-color: var(--navy);
+    .hand-title { margin: 0; text-align: center; font-size: 1.65rem; font-weight: 750; letter-spacing: -0.03em; }
+    .toolbar { display: flex; justify-content: center; gap: 0.4rem; margin: 0.45rem 0 0.5rem; flex-wrap: wrap; }
+    .toolbar button, .mini {
+      border: 1px solid #ddd; background: #fff; border-radius: 999px; padding: 0.2rem 0.7rem; font-size: 0.78rem;
     }
-    .stop { padding: 0.85rem 0 0.35rem; border-top: 1px solid var(--line); }
-    .stop header { display: flex; gap: 0.75rem; align-items: baseline; justify-content: space-between; }
-    .kicker { margin: 0; font-family: var(--sans); font-size: 0.68rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--navy); }
-    .stop h2 { margin: 0.1rem 0 0.25rem; font-size: 1.22rem; line-height: 1.15; font-weight: 600; }
-    .jump { flex: none; }
-    .stop.active .jump { border-color: var(--navy); color: var(--navy); }
-    .line { margin: 0 0 0.45rem; font-family: var(--sans); font-size: 0.92rem; line-height: 1.35; }
-    .badge, .chip {
-      display: inline-block; font-family: var(--sans); font-size: 0.66rem; letter-spacing: 0.04em;
-      text-transform: uppercase; border-radius: 999px; padding: 0.12rem 0.45rem;
+    .toolbar button[aria-pressed="true"] { background: #111; color: #fff; border-color: #111; }
+    .work { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(14rem, 0.85fr); gap: 0.55rem; min-height: 0; }
+    .board, .codebox {
+      background: #fff; border: 1px solid #ececec; border-radius: 14px; min-height: 0; overflow: auto;
+      box-shadow: 0 1px 0 rgba(0,0,0,0.02);
     }
-    .badge.reported, .chip.reported { background: var(--navy-soft); color: var(--navy); }
-    .badge.illustration, .chip.illustration { background: #fff1e4; color: #8a4b24; }
-    .board { margin: 0.35rem 0 0.55rem; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 0.65rem 0.7rem 0.75rem; }
-    .stepper, .choices, .tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; }
-    .caption, .readout { margin: 0.4rem 0 0; font-family: var(--sans); font-size: 0.78rem; line-height: 1.35; color: var(--ink); }
-    .note { font-family: var(--sans); font-size: 0.75rem; color: var(--muted); line-height: 1.4; }
-    .demo, .stage-canvas {
-      width: 100%; display: block; border-radius: 10px; margin-top: 0.45rem; touch-action: none;
-      background:
-        linear-gradient(rgba(30, 58, 95, 0.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(30, 58, 95, 0.05) 1px, transparent 1px),
-        #f7f4ee;
-      background-size: 18px 18px, 18px 18px, auto;
+    .flow { display: flex; flex-direction: column; align-items: center; padding: 0.85rem 0.6rem 1.1rem; }
+    .row { display: flex; gap: 1.4rem; align-items: flex-start; justify-content: center; }
+    .col { display: flex; flex-direction: column; align-items: center; }
+    .blk {
+      border: 1.5px solid #d7d7d7; background: var(--gray); border-radius: 12px;
+      padding: 0.42rem 0.75rem 0.38rem; min-width: 8.6rem; text-align: center; line-height: 1.15;
     }
-    .demo.tall { height: 320px; }
-    .demo.mid { height: 250px; }
-    .demo.short { height: 168px; }
-    .hero-stage {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem;
-      background: var(--stage); border-radius: 12px; padding: 0.45rem; margin-top: 0.35rem;
+    .blk .t { display: block; font-weight: 680; font-size: 0.92rem; }
+    .blk .s { display: block; margin-top: 0.12rem; font-size: 0.72rem; color: #444; }
+    .blk.pink { background: #fde8ef; border-color: #f0c2cf; }
+    .blk.teal { background: var(--teal); border-color: var(--teal-line); clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%); border-radius: 4px; }
+    .blk.on { background: var(--pink); border-color: var(--pink-line); box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--pink-line); }
+    .blk.hot { outline: 2px solid #111; outline-offset: 2px; }
+    .arr { color: #777; font-size: 0.68rem; line-height: 1.05; text-align: center; margin: 0.08rem 0; min-height: 1.7rem; }
+    .arr b { display: block; font-weight: 550; color: #555; }
+    .kids { display: none; margin-top: 0.35rem; padding: 0.35rem; border: 1px dashed #e7a3b5; border-radius: 12px; background: #fff; }
+    .group.open > .kids { display: flex; flex-direction: column; align-items: center; }
+    .group { display: flex; flex-direction: column; align-items: center; }
+    .compare { display: none; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.45rem; padding: 0.7rem; }
+    .compare.on { display: grid; }
+    .flow.off { display: none; }
+    .vhead { font-weight: 720; font-size: 0.82rem; margin: 0 0 0.35rem; text-align: center; }
+    .vcol { border: 1px solid #eee; border-radius: 12px; padding: 0.45rem 0.3rem 0.6rem; background: #fafafa; }
+    .vcol .blk { min-width: 0; width: 100%; }
+    .codebox { display: flex; flex-direction: column; }
+    .codehead {
+      display: flex; justify-content: space-between; gap: 0.4rem; align-items: baseline;
+      padding: 0.45rem 0.65rem; border-bottom: 1px solid #f0f0f0; font-size: 0.78rem; font-weight: 650;
     }
-    .hero-stage canvas { width: 100%; height: 168px; display: block; border-radius: 8px; }
-    .lane-label { margin: 0.3rem 0.15rem 0; font-family: var(--sans); font-size: 0.72rem; color: #f4efe6; }
-    .kpis { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem; }
-    .kpi { text-align: left; line-height: 1.25; }
-    .kpi b { display: block; font-size: 0.95rem; font-variant-numeric: tabular-nums; }
-    .kpi span { color: var(--muted); font-size: 0.66rem; }
-    .pipe { width: 100%; height: auto; display: block; margin-top: 0.4rem; background: #f7f4ee; border-radius: 12px; }
-    .pipe .node { fill: #fffdf8; stroke: #e3d9c8; }
-    .pipe .node.on { fill: #e7eef6; stroke: #1e3a5f; }
-    .pipe .node.back { fill: #fff1e4; stroke: #a85b32; }
-    .pipe text { font-family: var(--sans); font-size: 11px; fill: #1c1915; }
-    .pipe .pulse { fill: none; stroke: #1e3a5f; stroke-width: 2; stroke-dasharray: 6 7; animation: march 0.9s linear infinite; }
-    .pipe .pulse.rev { stroke: #a85b32; animation-direction: reverse; }
-    .pipe .pulse.dim { opacity: 0.2; animation: none; }
-    @keyframes march { to { stroke-dashoffset: -26; } }
-    .bars { display: grid; gap: 0.4rem; margin-top: 0.45rem; }
-    .bar-row { display: grid; grid-template-columns: 11.4rem minmax(0, 1fr) auto; gap: 0.4rem; align-items: center; font-family: var(--sans); font-size: 0.74rem; }
-    .track { position: relative; height: 0.7rem; background: #f0e9db; border-radius: 999px; overflow: hidden; }
-    .fill { position: absolute; inset: 0 auto 0 0; width: 0; background: #b7aaa0; border-radius: 999px; transition: width 0.45s ease; }
-    .fill.ours { background: var(--navy); }
-    .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .dial-wrap, .hw-wrap { display: none; }
-    .dial-wrap.on, .hw-wrap.on { display: block; }
-    .asm { width: 100%; height: auto; display: block; }
-    .asm .grow { stroke-dasharray: 90; stroke-dashoffset: 90; }
-    .hw-wrap.on .grow { animation: draw 0.9s ease forwards; }
-    @keyframes draw { to { stroke-dashoffset: 0; } }
-    .nextbar {
-      position: sticky; bottom: 0; display: flex; justify-content: space-between; gap: 0.5rem;
-      padding: 0.55rem 0; background: linear-gradient(to top, var(--paper) 70%, transparent); font-family: var(--sans);
-    }
+    .tag { font-size: 0.66rem; letter-spacing: 0.04em; text-transform: uppercase; color: #8a4b5c; background: #fde8ef; border-radius: 999px; padding: 0.08rem 0.4rem; font-weight: 650; }
+    .tag.code { color: #1e3a5f; background: #e7eef6; }
+    pre.src { margin: 0; padding: 0.45rem 0 0.7rem; font-family: var(--mono); font-size: 0.72rem; line-height: 1.45; overflow: auto; }
+    pre.src div { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 0.45rem; padding: 0 0.55rem; white-space: pre-wrap; }
+    pre.src div.hot { background: #fde8ef; }
+    pre.src .ln { color: #b0b0b0; text-align: right; }
+    .cap { margin: 0.35rem 0 0; text-align: center; color: var(--muted); font-size: 0.75rem; }
     @media (max-width: 960px) {
       body { height: auto; display: block; }
       .split { display: block; }
       .pdf-col { height: 52vh; position: sticky; top: 0; z-index: 2; }
-      .hero-stage, .bar-row { grid-template-columns: 1fr; }
-      .top { align-items: flex-start; flex-direction: column; gap: 0.25rem; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .pipe .pulse, .hw-wrap.on .grow, .fill { animation: none; transition: none; }
+      .work, .compare.on { grid-template-columns: 1fr; }
+      .byhand { height: auto; }
+      .top { flex-direction: column; align-items: flex-start; }
     }
   </style>
 </head>
@@ -171,14 +134,14 @@
   <header class="top">
     <div>
       <h1>Rapid generative design of task-tailored manipulators</h1>
-      <p>Külz, Ha, Althoff · arXiv:2509.13077v2 · 7 Dec 2026 · IJRR</p>
+      <p>Külz, Ha, Althoff · arXiv:2509.13077v2 · IJRR</p>
     </div>
     <nav>
       <a href="https://arxiv.org/abs/2509.13077">Abstract</a>
       <a href="https://arxiv.org/pdf/2509.13077">PDF</a>
       <a href="https://doi.org/10.1177/02783649261507695">IJRR</a>
       <a href="https://github.com/JonathanKuelz/generative-robot-design">Code</a>
-      <a href="https://redirect.cps.cit.tum.de/rd-kuelz">Task visualizations</a>
+      <a href="https://redirect.cps.cit.tum.de/rd-kuelz">Tasks</a>
     </nav>
   </header>
   <div class="split">
@@ -187,8 +150,8 @@
         <button type="button" id="prev-page" aria-label="Previous page">Prev</button>
         <label>Page <input id="page-input" type="number" min="1" value="1" aria-label="Page number"> / <span id="page-count">25</span></label>
         <button type="button" id="next-page" aria-label="Next page">Next</button>
-        <strong id="page-label" class="spacer">Abstract</strong>
-        <button type="button" id="follow-btn">Following the tour</button>
+        <strong id="page-label" class="spacer">Figure 2</strong>
+        <button type="button" id="follow-btn">Following the diagram</button>
       </div>
       <div class="stage" id="stage">
         <div class="sheet" id="sheet">
@@ -198,207 +161,98 @@
         </div>
         <p class="pdf-status" id="pdf-status">Opening the paper from arXiv…</p>
       </div>
-      <p class="pdf-foot">The pages are the arXiv PDF, streamed from arxiv.org. They are not copied into this repository. Amber marks are reading highlights added by this page.</p>
+      <p class="pdf-foot">The pages are the arXiv PDF, streamed from arxiv.org. They are not stored in this site. Pink marks are highlights for the selected block.</p>
     </section>
-    <section class="tour" id="tour" aria-label="Interactive explanation">
-      <div class="tour-inner">
-        <p class="line">Play the diagrams. The PDF stays on the left; each card jumps to its passage.</p>
-        <div class="legend">
-          <span class="chip reported">Reported · printed in v2</span>
-          <span class="chip illustration">Illustration · a drawing, not a trial</span>
+    <section class="byhand" aria-label="Architecture diagram">
+      <h2 class="hand-title">Generative design</h2>
+      <div class="toolbar" role="tablist">
+        <button type="button" id="view-arch" aria-pressed="true">Architecture</button>
+        <button type="button" id="view-compare" aria-pressed="false">Compare</button>
+        <button type="button" id="step-flow">Step</button>
+      </div>
+      <div class="work">
+        <div class="board" id="board">
+          <div class="flow" id="arch">
+            <div class="row">
+              <button type="button" class="blk pink" data-id="goals"><span class="t">Goals</span><span class="s">9</span></button>
+              <button type="button" class="blk pink" data-id="obstacles"><span class="t">Obstacles</span><span class="s">4</span></button>
+            </div>
+            <div class="arr"><b>embed</b></div>
+            <div class="group" id="g-enc">
+              <button type="button" class="blk" data-id="encoder" data-group="g-enc"><span class="t">Set encoder</span><span class="s">40 · × 4 · 8 heads</span></button>
+              <div class="kids">
+                <button type="button" class="blk" data-id="enc-goal"><span class="t">Goal STE</span><span class="s">9 → 40</span></button>
+                <div class="arr"><b>SAB</b></div>
+                <button type="button" class="blk" data-id="enc-obs"><span class="t">Obstacle STE</span><span class="s">4 → 40</span></button>
+                <div class="arr"><b>pool</b></div>
+                <button type="button" class="blk pink" data-id="enc-e"><span class="t">eG, eO</span><span class="s">40</span></button>
+              </div>
+            </div>
+            <div class="arr"><b>condition</b></div>
+            <div class="row">
+              <div class="group" id="g-d">
+                <button type="button" class="blk" data-id="designer" data-group="g-d"><span class="t">Designer D</span><span class="s">decoder × 8</span></button>
+                <div class="kids">
+                  <button type="button" class="blk" data-id="d-seed"><span class="t">Seed</span><span class="s">random θ0</span></button>
+                  <div class="arr"><b>encode</b></div>
+                  <button type="button" class="blk" data-id="d-dec"><span class="t">Decoder</span><span class="s">× 8 · 8 heads</span></button>
+                  <div class="arr"><b>project</b></div>
+                  <button type="button" class="blk" data-id="d-ff"><span class="t">FF</span><span class="s">128 × 4</span></button>
+                  <div class="arr"><b>sample</b></div>
+                  <button type="button" class="blk pink" data-id="theta"><span class="t">θ link</span><span class="s">5-way or 3</span></button>
+                </div>
+              </div>
+              <div class="group" id="g-k">
+                <button type="button" class="blk" data-id="kinematics" data-group="g-k"><span class="t">Kinematics K</span><span class="s">4 heads</span></button>
+                <div class="kids">
+                  <button type="button" class="blk" data-id="k-in"><span class="t">Concat</span><span class="s">goal ∥ eO ∥ θ</span></button>
+                  <div class="arr"><b>MLP</b></div>
+                  <button type="button" class="blk" data-id="k-mlp"><span class="t">Hidden</span><span class="s">256 × 4</span></button>
+                  <div class="arr"><b>tanh</b></div>
+                  <button type="button" class="blk pink" data-id="q"><span class="t">Q</span><span class="s">atan2(y, x)</span></button>
+                </div>
+              </div>
+            </div>
+            <div class="arr"><b>FK</b></div>
+            <button type="button" class="blk" data-id="fk"><span class="t">Forward kinematics</span><span class="s">pose of last link</span></button>
+            <div class="arr"><b>pose + collision</b></div>
+            <button type="button" class="blk teal" data-id="loss"><span class="t">Loss L</span><span class="s">Eq. 1</span></button>
+            <div class="arr"><b>refine</b></div>
+            <button type="button" class="blk" data-id="refine"><span class="t">Jacobian, then Adam</span><span class="s">§3.6</span></button>
+          </div>
+          <div class="compare" id="compare">
+            <div class="vcol">
+              <p class="vhead">Modular</p>
+              <button type="button" class="blk" data-id="v-mod"><span class="t">5 modules</span><span class="s">I … V</span></button>
+              <div class="arr"><b>Gumbel</b></div>
+              <button type="button" class="blk hot" data-id="v-mod-c"><span class="t">Straight-through</span><span class="s">discrete in train</span></button>
+              <div class="arr"><b>θ</b></div>
+              <button type="button" class="blk" data-id="v-mod-o"><span class="t">Adam on q only</span><span class="s">design stays discrete</span></button>
+            </div>
+            <div class="vcol">
+              <p class="vhead">Economic</p>
+              <button type="button" class="blk" data-id="v-eco"><span class="t">α</span><span class="s">{0, ±π/2}</span></button>
+              <div class="arr"><b>hybrid</b></div>
+              <button type="button" class="blk hot" data-id="v-eco-c"><span class="t">a, d</span><span class="s">{0} ∪ bands</span></button>
+              <div class="arr"><b>θ</b></div>
+              <button type="button" class="blk" data-id="v-eco-o"><span class="t">Adam on θ and q</span><span class="s">continuous parts</span></button>
+            </div>
+            <div class="vcol">
+              <p class="vhead">Free</p>
+              <button type="button" class="blk" data-id="v-free"><span class="t">a, d, α</span><span class="s">continuous</span></button>
+              <div class="arr"><b>sigmoid</b></div>
+              <button type="button" class="blk hot" data-id="v-free-c"><span class="t">Squash</span><span class="s">bounds only</span></button>
+              <div class="arr"><b>θ</b></div>
+              <button type="button" class="blk" data-id="v-free-o"><span class="t">Adam on θ and q</span><span class="s">all continuous</span></button>
+            </div>
+          </div>
         </div>
-        <div class="toc" id="toc"></div>
-
-        <article class="stop" id="hero" data-page="1" data-label="Abstract" data-query="sequence of links|one-size-fits-all">
-          <header>
-            <div>
-              <p class="kicker">Abstract · page 1</p>
-              <h2>Seconds, not a single slow design</h2>
-            </div>
-            <button type="button" class="jump">Show on the page</button>
-          </header>
-          <p class="line">A transformer writes several arms from the task. Optimization still returns one robot, and it takes the better part of an hour.</p>
-          <div class="board">
-            <span class="badge illustration">Illustration of Figure 1</span>
-            <div class="hero-stage" id="hero-stage">
-              <div>
-                <canvas id="hero-old" width="320" height="168" aria-label="One arm being adjusted slowly"></canvas>
-                <p class="lane-label">One design · 71 min brute force · 59 min GA</p>
-              </div>
-              <div>
-                <canvas id="hero-new" width="320" height="168" aria-label="Several arms appearing quickly"></canvas>
-                <p class="lane-label">8 candidates · 283 ms · then 6.71 s</p>
-              </div>
-            </div>
-            <div class="kpis" id="kpis"></div>
-            <p class="caption">Times, score, and percentile are Section 5.1. 6.06 mm is Table 1. 0.6 mm and 3.4° are Section 5.5. The motion is a drawing of that contrast.</p>
-          </div>
-        </article>
-
-        <article class="stop" id="pipeline" data-page="5" data-label="Figure 2" data-query="Figure 2|first-order optimization">
-          <header>
-            <div>
-              <p class="kicker">Figure 2 · page 5</p>
-              <h2>One loss, two networks</h2>
-            </div>
-            <button type="button" class="jump">Show on the page</button>
-          </header>
-          <p class="line">Scene embeddings feed a designer and a kinematics net. Forward kinematics and collision close the loss. Gradients go back to both nets.</p>
-          <div class="board">
-            <span class="badge illustration">Animated Figure 2</span>
-            <div class="stepper" id="pipe-modes">
-              <button type="button" data-mode="forward" aria-pressed="true">Forward pass</button>
-              <button type="button" data-mode="grad" aria-pressed="false">Gradient flow</button>
-              <button type="button" data-mode="step" aria-pressed="false">Step through</button>
-              <button type="button" id="pipe-next">Next beat</button>
-            </div>
-            <svg class="pipe" id="pipe" viewBox="0 0 680 250" role="img" aria-label="Differentiable design pipeline">
-              <path id="flow-fwd" class="pulse" d="M118 78 H168 M292 58 H340 M292 150 H340 M430 70 V128 M500 78 H545 M500 150 H545"/>
-              <path id="flow-back" class="pulse rev dim" d="M600 108 C 640 108, 640 30, 250 30 C 180 30, 160 48, 200 58 M600 128 C 650 200, 120 210, 200 160"/>
-              <g id="n0"><rect class="node" x="16" y="48" width="102" height="60" rx="10"/><text x="28" y="74">Scene</text><text x="28" y="92">eO, eG</text></g>
-              <g id="n1"><rect class="node" x="178" y="28" width="114" height="52" rx="10"/><text x="190" y="50">Designer D</text><text x="190" y="68">samples θ</text></g>
-              <g id="n2"><rect class="node" x="178" y="124" width="114" height="52" rx="10"/><text x="190" y="146">Kinematics K</text><text x="190" y="164">samples Q</text></g>
-              <g id="n3"><rect class="node" x="360" y="28" width="120" height="52" rx="10"/><text x="372" y="50">Forward kin.</text><text x="372" y="68">pose distance</text></g>
-              <g id="n4"><rect class="node" x="360" y="124" width="120" height="52" rx="10"/><text x="372" y="146">Collision</text><text x="372" y="164">Equation 3</text></g>
-              <g id="n5"><rect class="node" x="545" y="78" width="118" height="64" rx="10"/><text x="558" y="104">Loss L</text><text x="558" y="122">Eq. 1</text></g>
-            </svg>
-            <p class="caption" id="pipe-note"></p>
-          </div>
-        </article>
-
-        <article class="stop" id="builder" data-page="6" data-label="Figure 3 and Algorithm 1" data-query="sequence of links|Algorithm 1">
-          <header>
-            <div>
-              <p class="kicker">Algorithm 1 · page 6</p>
-              <h2>Grow the arm, link by link</h2>
-            </div>
-            <button type="button" class="jump">Show on the page</button>
-          </header>
-          <p class="line">Seed, then one sample per joint. Constraints hit before the link is stacked.</p>
-          <div class="board">
-            <span class="badge illustration">Live builder</span>
-            <div class="stepper" id="build-modes">
-              <button type="button" data-mode="modular" aria-pressed="true">Modular</button>
-              <button type="button" data-mode="economic" aria-pressed="false">Economic</button>
-              <button type="button" data-mode="free" aria-pressed="false">Free</button>
-              <button type="button" id="build-play">Pause</button>
-              <button type="button" id="build-step">Step</button>
-              <button type="button" id="build-speed">1×</button>
-            </div>
-            <canvas id="build-canvas" class="demo tall" width="680" height="320" aria-label="Robot growing one link at a time"></canvas>
-            <p class="caption" id="build-note"></p>
-          </div>
-        </article>
-
-        <article class="stop" id="play" data-page="7" data-label="Figure 4" data-query="Figure 4|Gumbel-Softmax">
-          <header>
-            <div>
-              <p class="kicker">Figure 4 · page 7</p>
-              <h2>Drag a goal. Snap the hardware.</h2>
-            </div>
-            <button type="button" class="jump">Show on the page</button>
-          </header>
-          <p class="line">Free lengths can sit anywhere. Economic mode only keeps 0 or the bands in Section 4.1, and α in {0, ±π/2}.</p>
-          <div class="board">
-            <span class="badge illustration">Playable arm</span>
-            <div class="choices" id="arm-toggles">
-              <button type="button" id="arm-econ" aria-pressed="false">Economic snap</button>
-              <button type="button" id="arm-obs" aria-pressed="false">Obstacle</button>
-            </div>
-            <canvas id="arm-canvas" class="demo mid" width="680" height="250" aria-label="Drag the goal and watch the arm"></canvas>
-            <p class="caption" id="arm-note"></p>
-          </div>
-        </article>
-
-        <article class="stop" id="collision" data-page="5" data-label="Equation 3" data-query="decreases exponentially|signed distance">
-          <header>
-            <div>
-              <p class="kicker">Equation 3 · page 5</p>
-              <h2>The penalty dies at 10 mm</h2>
-            </div>
-            <button type="button" class="jump">Show on the page</button>
-          </header>
-          <p class="line">Drag the sphere. Inside the threshold the loss and its slope wake up. Past 10 mm both are zero.</p>
-          <div class="board">
-            <span class="badge reported">Equation 3 · t = 10 mm</span>
-            <div class="stepper">
-              <button type="button" id="col-sweep">Sweep</button>
-              <button type="button" class="jump" id="goto-a2">Table A.2</button>
-            </div>
-            <canvas id="col-canvas" class="demo mid" width="680" height="250" aria-label="Signed distance and collision loss"></canvas>
-            <p class="caption" id="col-note"></p>
-          </div>
-        </article>
-
-        <article class="stop" id="refine" data-page="8" data-label="Sections 3.5 and 3.6" data-query="pseudo-inverse|atan2">
-          <header>
-            <div>
-              <p class="kicker">Sections 3.5–3.6 · page 8</p>
-              <h2>Guess, then Jacobian, then collision</h2>
-            </div>
-            <button type="button" class="jump">Show on the page</button>
-          </header>
-          <p class="line">Heads propose angles through atan2. Pose is refined first, so an obstacle does not freeze the solve. Adam takes the rest.</p>
-          <div class="board">
-            <span class="badge illustration">Three-stage drawing</span>
-            <div class="stepper">
-              <button type="button" id="ik-play">Replay</button>
-            </div>
-            <canvas id="ik-canvas" class="demo mid" width="680" height="250" aria-label="Guess, Jacobian, and collision-aware refinement"></canvas>
-            <p class="caption" id="ik-note"></p>
-          </div>
-        </article>
-
-        <article class="stop" id="results" data-page="10" data-label="Section 5.1" data-query="6.71|283 ms|283ms">
-          <header>
-            <div>
-              <p class="kicker">Section 5 · pages 10–15</p>
-              <h2>The numbers, as switches</h2>
-            </div>
-            <button type="button" class="jump">Show on the page</button>
-          </header>
-          <p class="line">Every bar is a figure or table in v2. Switching a tab also turns the PDF to that page.</p>
-          <div class="board">
-            <span class="badge reported">Printed results</span>
-            <div class="tabs" id="dash-tabs"></div>
-            <div class="choices" id="dash-sub"></div>
-            <div class="bars" id="dash-bars"></div>
-            <div class="dial-wrap" id="dial-wrap">
-              <canvas id="dial-canvas" class="demo short" width="680" height="168" aria-label="Equation 9 angle dial"></canvas>
-            </div>
-            <div class="hw-wrap" id="hw-wrap">
-              <svg class="asm" viewBox="0 0 680 130" role="img" aria-label="Extensions named in the Figure 11 caption">
-                <line x1="70" y1="70" x2="145" y2="70" stroke="#1e3a5f" stroke-width="2" stroke-dasharray="4 4"/>
-                <path class="grow" d="M205 70 H248 V36" fill="none" stroke="#a85b32" stroke-width="7" stroke-linecap="round"/>
-                <line x1="300" y1="36" x2="370" y2="36" stroke="#1e3a5f" stroke-width="2" stroke-dasharray="4 4"/>
-                <line x1="430" y1="36" x2="500" y2="36" stroke="#1e3a5f" stroke-width="2" stroke-dasharray="4 4"/>
-                <line class="grow" x1="555" y1="36" x2="655" y2="36" stroke="#1e3a5f" stroke-width="8" stroke-linecap="round"/>
-                <g fill="#1e3a5f">
-                  <circle cx="48" cy="70" r="13"/><circle cx="168" cy="70" r="13"/><circle cx="268" cy="36" r="13"/>
-                  <circle cx="400" cy="36" r="13"/><circle cx="528" cy="36" r="13"/>
-                </g>
-                <g fill="#fff" font-family="sans-serif" font-size="11">
-                  <text x="44" y="74">1</text><text x="164" y="74">2</text><text x="264" y="40">3</text><text x="396" y="40">4</text><text x="524" y="40">5</text>
-                </g>
-                <g fill="#5c564c" font-family="sans-serif" font-size="11">
-                  <text x="72" y="62">not described</text>
-                  <text x="186" y="100">short L · 165 mm</text>
-                  <text x="300" y="28">not described</text>
-                  <text x="430" y="28">not described</text>
-                  <text x="548" y="58">long I · 350 mm</text>
-                </g>
-              </svg>
-            </div>
-            <p class="caption" id="dash-note"></p>
-          </div>
-        </article>
-
-        <p class="note">PDF streamed from <a href="https://arxiv.org/pdf/2509.13077">arxiv.org/pdf/2509.13077</a>. v2 (7 Dec 2026) is under <a href="http://arxiv.org/licenses/nonexclusive-distrib/1.0/">arXiv’s non-exclusive license</a> and is not stored here. Layout idea: <a href="https://github.com/nikolas-rauscher/paper-tour">Paper Tour</a> (MIT). PDF.js 3.11.174, Apache-2.0. Section 5.5 names a supplemental video and gives no URL.</p>
-        <div class="nextbar">
-          <button type="button" id="prev-stop">Previous</button>
-          <button type="button" id="next-stop">Next</button>
+        <div class="codebox">
+          <div class="codehead"><span id="code-title">Figure 2</span><span class="tag" id="code-tag">paper</span></div>
+          <pre class="src" id="src"></pre>
         </div>
       </div>
+      <p class="cap" id="cap">Click a block. Shapes are from the paper or the public code. Empty shapes are left empty.</p>
     </section>
   </div>
   <script src="vendor/pdf.min.js"></script>
@@ -407,8 +261,6 @@
   "use strict";
   const PDF_URL = "https://arxiv.org/pdf/2509.13077";
   const workerSrc = new URL("vendor/pdf.worker.min.js", window.location.href).href;
-  const stops = Array.from(document.querySelectorAll(".stop"));
-  const toc = document.getElementById("toc");
   const statusEl = document.getElementById("pdf-status");
   const canvas = document.getElementById("pdf-canvas");
   const highlights = document.getElementById("highlights");
@@ -421,727 +273,305 @@
   const ctx = canvas.getContext("2d", { alpha: false });
   const buffer = document.createElement("canvas");
   const bufferCtx = buffer.getContext("2d", { alpha: false });
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let pdfDoc = null, renderGen = 0, renderTask = null, currentPage = 1, follow = true;
 
-  let pdfDoc = null, followTimer = 0, follow = true, pin = null, hold = false;
-  let renderGen = 0, renderTask = null, currentPage = 1;
-  const T_COL = 0.01, W_COL = 0.6, W_D = 5;
+  const ORDER = ["goals", "obstacles", "encoder", "designer", "kinematics", "theta", "q", "fk", "loss", "refine"];
 
-  const SEQUENCES = {
-    modular: [
-      { name: "Direct · 0 mm", d: 0, a: 0, alpha: 0, q: 0.4 },
-      { name: "L 165 mm", d: 0, a: 0.165, alpha: -Math.PI / 2, q: 0.5 },
-      { name: "I 150 mm", d: 0.15, a: 0, alpha: 0, q: -0.2 },
-      { name: "I 350 mm", d: 0.35, a: 0, alpha: 0, q: 0.15 }
-    ],
-    economic: [
-      { name: "d 0.20 · a 0.20 · α 90°", d: 0.2, a: 0.2, alpha: Math.PI / 2, q: 0.45 },
-      { name: "d 0.10 · a −0.20 · α 0", d: 0.1, a: -0.2, alpha: 0, q: -0.35 },
-      { name: "d 0.40 · a 0 · α −90°", d: 0.4, a: 0, alpha: -Math.PI / 2, q: 0.55 },
-      { name: "d 0 · a 0.30 · α 90°", d: 0, a: 0.3, alpha: Math.PI / 2, q: 0.2 }
-    ],
-    free: [
-      { name: "α = −2π/5 · Figure 4", d: 0.25, a: 0.22, alpha: -2 * Math.PI / 5, q: 0.5 },
-      { name: "α = 0", d: 0.18, a: 0.16, alpha: 0, q: -0.4 },
-      { name: "α = 90°", d: 0.3, a: 0.12, alpha: Math.PI / 2, q: 0.65 },
-      { name: "α = −90°", d: 0.15, a: -0.15, alpha: -Math.PI / 2, q: 0.25 }
-    ]
+  function snip(title, tag, lines) { return { title: title, tag: tag, lines: lines }; }
+  const SRC = {
+    goals: snip("Appendix A.4", "paper", [
+      "Each goal is nine values",
+      "(x, y, z, r1, …, r6).",
+      "r1…r6: Zhou et al. 2019",
+      "orientation, continuous."
+    ]),
+    obstacles: snip("Appendix A.4", "paper", [
+      "Sphere obstacle: (x, y, z, r).",
+      "Four numbers.",
+      "Links are capsules."
+    ]),
+    encoder: snip("Table A.2 · code", "code", [
+      "# conf/encoder/set_transformer.yaml",
+      "encoding_dim: 40",
+      "n_heads: 8",
+      "goal_attention_blocks: 4",
+      "# paper A.10 uses dimension 40",
+      "# paper Table A.2: 4 layers, 8 heads"
+    ]),
+    "enc-goal": snip("setup.py", "code", [
+      "SetTransformer(",
+      "  goals_feature_dim,  # 9 if pose",
+      "  encoding_dim,       # 40",
+      "  n_heads,            # 8",
+      "  goal_attention_blocks  # 4",
+      ")"
+    ]),
+    "enc-obs": snip("setup.py", "code", [
+      "features_per_obstacle = 4",
+      "SetTransformer(",
+      "  4, 40, 8, 4",
+      ")"
+    ]),
+    "enc-e": snip("§3.3", "paper", [
+      "eO shared by D and K.",
+      "eG goes to D only.",
+      "No direct ∂Q / ∂eG.",
+      "Both live in R^40."
+    ]),
+    designer: snip("Table A.2 · gpt.yaml", "code", [
+      "# conf/designer/gpt.yaml",
+      "n_layers: 8",
+      "n_heads: 8",
+      "parameter_layers: [128, 128, 128, 128]",
+      "robots_per_goal: 2",
+      "# paper Table A.2 matches 8 and 8",
+      "# 2 is the code default, not the",
+      "# 8 candidates used at evaluation"
+    ]),
+    "d-seed": snip("Algorithm 1", "paper", [
+      "seed ← uniform random",
+      "θ0 ← initialize from seed",
+      "The seed is discarded",
+      "after the last link."
+    ]),
+    "d-dec": snip("Algorithm 1", "paper", [
+      "for i = 1 … dof:",
+      "  x ← positional_encoding(θ)",
+      "  y ← decoder(x, enc)",
+      "Decoder depth 8, 8 heads."
+    ]),
+    "d-ff": snip("setup.py", "code", [
+      "parameter_layers = [",
+      "  encoding_dim,          # 40",
+      "  *parameter_layers,     # 128 × 4",
+      "  constraints.input_size",
+      "]",
+      "# modular input_size = 5",
+      "# one logit per module"
+    ]),
+    theta: snip("§4.1 · §4.2", "paper", [
+      "DH: θ is n × 3",
+      "columns d, a, α.",
+      "Modular: 5 module types.",
+      "Six DOF: 5^6 = 15625.",
+      "Code: ALL_MODULES = I…V."
+    ]),
+    kinematics: snip("conf/ik/defaults.yaml", "code", [
+      "ik_heads: 4",
+      "ik_layers: [256, 256, 256, 256]",
+      "num_shared_ik_layers: 1",
+      "# paper §5 uses 4 initial",
+      "# IK solutions per goal"
+    ]),
+    "k-in": snip("ik_network.py", "code", [
+      "problem = goals ∥ encode_env",
+      "x = problem ∥ robot",
+      "# goal dim 9 when pose",
+      "# eO dim 40",
+      "# robot: 5 × n modular,",
+      "# or 3 × n for DH"
+    ]),
+    "k-mlp": snip("setup.py", "code", [
+      "ik_layers = [",
+      "  task_data_dim,",
+      "  256, 256, 256, 256,",
+      "  n_joints * 2",
+      "]",
+      "# last width is sin, cos",
+      "# per joint. Not a printed",
+      "# total in the paper."
+    ]),
+    q: snip("§3.5", "paper", [
+      "Network returns (x, y)",
+      "per joint.",
+      "q = atan2(y, x)",
+      "so q is in [−π, π]."
+    ]),
+    fk: snip("Equation 2", "paper", [
+      "d = ||p − p_FK||",
+      "  + w_r arccos(",
+      "      (tr(R) − 1) / 2",
+      "    )",
+      "Frame is the last link."
+    ]),
+    loss: snip("Equation 1", "paper", [
+      "L(θ, Q) = Σ_i (",
+      "  w_d d(g_i, FK)",
+      "  + w_col c_col",
+      ") + w_h c_h(θ)",
+      "  + w_reg c_reg",
+      "Table A.2: w_d 5,",
+      "w_col 0.6, w_r 0.286."
+    ]),
+    refine: snip("§3.6", "paper", [
+      "1. Jacobian on pose only.",
+      "2. Then Adam on residual",
+      "   pose, collision, and",
+      "   continuous θ.",
+      "Modular: Adam on q only.",
+      "Table A.2: IK ≤ 50,",
+      "Adam 200."
+    ]),
+    "v-mod": snip("§4.2 · robco_modules.py", "code", [
+      "ALL_MODULES = (I, II, III, IV, V)",
+      "I     joint only",
+      "II    short I, 150 mm",
+      "III   long I, 350 mm",
+      "IV    L, 165 mm",
+      "V     L, 440 mm"
+    ]),
+    "v-mod-c": snip("§3.4", "paper", [
+      "Gumbel-Softmax.",
+      "Straight-through estimator.",
+      "Modules stay discrete",
+      "in training and at test."
+    ]),
+    "v-mod-o": snip("§5.1", "paper", [
+      "Gradient steps move joints.",
+      "Design parameters are",
+      "discrete, so they stay."
+    ]),
+    "v-eco": snip("§4.1", "paper", [
+      "α ∈ {0, π/2, −π/2}",
+      "meters."
+    ]),
+    "v-eco-c": snip("§4.1", "paper", [
+      "d ∈ {0} ∪ [0.1, 0.4]",
+      "a ∈ {0} ∪ [−0.4, −0.1]",
+      "       ∪ [0.1, 0.4]",
+      "Gumbel on the discrete part."
+    ]),
+    "v-eco-o": snip("§3.6 · §5.3", "paper", [
+      "Adam warm-starts from",
+      "continuous θ and from q."
+    ]),
+    "v-free": snip("§3.4", "paper", [
+      "Each free parameter is",
+      "Normal, then sigmoid.",
+      "Figure 4 draws α = −2π/5",
+      "as one free example."
+    ]),
+    "v-free-c": snip("conf/constraints/free.yaml", "code", [
+      "param_constraints:",
+      "  unconstrained,",
+      "  sample_normal_maxval,",
+      "  sample_normal_maxval",
+      "# α free; a and d squashed"
+    ]),
+    "v-free-o": snip("§5.3", "paper", [
+      "Same Adam stage as",
+      "economic mode.",
+      "Continuous θ can move."
+    ])
   };
 
-  const KPIS = [
-    { big: "283 ms", small: "8 designs", page: 10, label: "Section 5.1", query: "283ms|283 ms" },
-    { big: "6.71 s", small: "then optimize", page: 10, label: "Section 5.1", query: "6.71" },
-    { big: "71 min", small: "brute force", page: 10, label: "Section 5.1", query: "71min|71 min" },
-    { big: "59 min", small: "genetic algorithm", page: 10, label: "Section 5.1", query: "59min|59 min" },
-    { big: "0.998", small: "best score", page: 10, label: "Section 5.1", query: "0.998" },
-    { big: "98.2", small: "percentile", page: 10, label: "Section 5.1", query: "98.2" },
-    { big: "6.06 mm", small: "Table 1 error", page: 11, label: "Table 1", query: "Table 1" },
-    { big: "0.6 mm", small: "hardware · 3.4°", page: 15, label: "Figure 11", query: "Figure 11|0.6" }
-  ];
-
-  function clamp(x, a, b) { return Math.min(b, Math.max(a, x)); }
-  function lcol(sd) {
-    if (sd > T_COL) return 0;
-    return (Math.exp(-sd / T_COL) - Math.exp(-1)) / (1 - Math.exp(-1));
-  }
-  function lcolGrad(sd) {
-    if (sd > T_COL) return 0;
-    return (-1 / T_COL) * Math.exp(-sd / T_COL) / (1 - Math.exp(-1));
-  }
-
-  function prepare(node, paint) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const cssW = Math.max(280, node.clientWidth || node.width || 640);
-    const cssH = Math.max(120, node.clientHeight || node.height || 200);
-    node.width = Math.floor(cssW * dpr);
-    node.height = Math.floor(cssH * dpr);
-    const c = node.getContext("2d");
-    c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (paint !== false) c.clearRect(0, 0, cssW, cssH);
-    return { ctx: c, w: cssW, h: cssH };
-  }
-
-  /* ---------- hero ---------- */
-  let heroRaf = 0, heroT = 0;
-  function drawMini(c, origin, lens, q, color, scale) {
-    let x = origin[0], y = origin[1], ang = -0.4;
-    c.strokeStyle = color;
-    c.lineWidth = 4;
-    c.lineCap = "round";
-    c.beginPath();
-    c.moveTo(x, y);
-    for (let i = 0; i < lens.length; i++) {
-      ang += q[i];
-      x += Math.cos(ang) * lens[i] * scale;
-      y += Math.sin(ang) * lens[i] * scale;
-      c.lineTo(x, y);
-    }
-    c.stroke();
-    c.fillStyle = "#e8a44a";
-    c.beginPath();
-    c.arc(origin[0], origin[1], 3.5, 0, Math.PI * 2);
-    c.fill();
-  }
-  function paintHero() {
-    const old = prepare(document.getElementById("hero-old"), false);
-    const neu = prepare(document.getElementById("hero-new"), false);
-    old.ctx.fillStyle = "#243044";
-    old.ctx.fillRect(0, 0, old.w, old.h);
-    neu.ctx.fillStyle = "#243044";
-    neu.ctx.fillRect(0, 0, neu.w, neu.h);
-    const wobble = Math.sin(heroT * 0.7) * 0.35;
-    drawMini(old.ctx, [28, old.h * 0.62], [46, 40, 34], [0.4 + wobble, 0.8, -0.5], "#d9d0c3", 1);
-    old.ctx.strokeStyle = "#e8a44a";
-    old.ctx.lineWidth = 3;
-    old.ctx.beginPath();
-    old.ctx.arc(old.w - 36, 36, 18, -Math.PI / 2, -Math.PI / 2 + (heroT % 12) / 12 * Math.PI * 2);
-    old.ctx.stroke();
-    const shown = Math.min(8, Math.floor(heroT * 1.4) % 10);
-    for (let i = 0; i < shown; i++) {
-      const col = i % 2 ? "#e8a44a" : "#9ec0de";
-      drawMini(neu.ctx, [18 + (i % 4) * (neu.w / 4.4), 36 + Math.floor(i / 4) * 70], [22, 18, 14], [0.3 + i * 0.2, -0.4 + i * 0.15, 0.6], col, 1);
-    }
-  }
-  function heroLoop(now) {
-    heroT = (now || 0) / 1000;
-    paintHero();
-    heroRaf = requestAnimationFrame(heroLoop);
-  }
-
-  /* ---------- pipeline ---------- */
-  const PIPE = [
-    { id: "n0", text: "Set transformers embed obstacles and goals. eO is shared. eG goes only to the designer." },
-    { id: "n1", text: "Designer D samples the next morphology θ. Equation 1 trains it. No design dataset." },
-    { id: "n2", text: "Kinematics K proposes Q. Several heads. Evaluation keeps the lowest loss." },
-    { id: "n3", text: "FK turns θ and q into a pose. Equation 2 is position plus a rotation angle." },
-    { id: "n4", text: "Capsules versus spheres. Equation 3 is zero beyond t = 10 mm." },
-    { id: "n5", text: "L sums pose, collision, hardware cost, and the diversity regularizer." }
-  ];
-  let pipeMode = "forward", pipeStep = 0, pipeTimer = 0;
-  function paintPipe() {
-    document.querySelectorAll("#pipe .node").forEach((node) => node.classList.remove("on", "back"));
-    const fwd = document.getElementById("flow-fwd");
-    const back = document.getElementById("flow-back");
-    fwd.classList.toggle("dim", pipeMode === "grad");
-    back.classList.toggle("dim", pipeMode !== "grad");
-    if (pipeMode === "grad") {
-      document.getElementById("n5").querySelector("rect").classList.add("back");
-      document.getElementById("n1").querySelector("rect").classList.add("back");
-      document.getElementById("n2").querySelector("rect").classList.add("back");
-      document.getElementById("pipe-note").textContent = "Gradient beat. ∂L reaches D and K. At test time, Adam then moves from (θ, Q) to a local (θ*, Q*). Illustration of Figure 2.";
-    } else {
-      const spec = PIPE[pipeStep];
-      document.getElementById(spec.id).querySelector("rect").classList.add("on");
-      document.getElementById("pipe-note").textContent = spec.text + " Illustration of Figure 2.";
-    }
-  }
-  function startPipe() {
-    window.clearInterval(pipeTimer);
-    if (reduce || pipeMode === "step") { paintPipe(); return; }
-    pipeTimer = window.setInterval(() => {
-      if (pipeMode === "forward") pipeStep = (pipeStep + 1) % PIPE.length;
-      paintPipe();
-    }, 1100);
-    paintPipe();
-  }
-
-  /* ---------- builder ---------- */
-  let buildMode = "modular", buildProgress = 0, buildPlay = true, buildSpeed = 1, buildLast = 0;
-  function chainMeters(links) {
-    let ang = 0;
-    const pts = [[0, 0]];
-    links.forEach((link) => {
-      const last = pts[pts.length - 1];
-      const p1 = [last[0] + Math.cos(ang) * link.d, last[1] + Math.sin(ang) * link.d];
-      ang += link.q;
-      const dir = link.a < 0 ? ang + Math.PI : ang;
-      const p2 = [p1[0] + Math.cos(dir) * Math.abs(link.a), p1[1] + Math.sin(dir) * Math.abs(link.a)];
-      pts.push(p1, p2);
-      ang += link.alpha;
-    });
-    return pts;
-  }
-  function paintBuilder() {
-    const node = document.getElementById("build-canvas");
-    const view = prepare(node);
-    const seq = SEQUENCES[buildMode];
-    const n = Math.min(seq.length, Math.floor(buildProgress));
-    const frac = buildProgress <= 0 ? 0 : (n >= seq.length ? 1 : buildProgress - n);
-    const links = seq.slice(0, n).map((link) => Object.assign({}, link));
-    if (n < seq.length && buildProgress > 0) {
-      const grow = seq[n];
-      links.push({ d: grow.d * frac, a: grow.a * frac, alpha: grow.alpha, q: grow.q, name: grow.name });
-    }
-    const pts = chainMeters(links.length ? links : [{ d: 0, a: 0, alpha: 0, q: 0 }]);
-    let minX = 0, minY = 0, maxX = 0.2, maxY = 0.2;
-    pts.forEach((p) => {
-      minX = Math.min(minX, p[0]); minY = Math.min(minY, p[1]);
-      maxX = Math.max(maxX, p[0]); maxY = Math.max(maxY, p[1]);
-    });
-    const pad = 36;
-    const scale = Math.min((view.w - pad * 2) / Math.max(0.15, maxX - minX), (view.h - pad * 2) / Math.max(0.15, maxY - minY));
-    const ox = pad - minX * scale + ((view.w - pad * 2) - (maxX - minX) * scale) / 2;
-    const oy = view.h - pad + minY * scale - ((view.h - pad * 2) - (maxY - minY) * scale) / 2;
-    function xy(p) { return [ox + p[0] * scale, oy - p[1] * scale]; }
-    view.ctx.lineCap = "round";
-    view.ctx.lineJoin = "round";
-    for (let i = 0; i < pts.length - 1; i++) {
-      const a = xy(pts[i]), b = xy(pts[i + 1]);
-      view.ctx.strokeStyle = i % 2 === 0 ? "#1e3a5f" : "#a85b32";
-      view.ctx.lineWidth = i % 2 === 0 ? 10 : 8;
-      view.ctx.beginPath();
-      view.ctx.moveTo(a[0], a[1]);
-      view.ctx.lineTo(b[0], b[1]);
-      view.ctx.stroke();
-    }
-    pts.forEach((p, i) => {
-      if (i % 2 === 1 && i !== pts.length - 1) return;
-      const s = xy(p);
-      view.ctx.fillStyle = i === 0 ? "#243044" : "#e09a3e";
-      view.ctx.beginPath();
-      view.ctx.arc(s[0], s[1], i === 0 ? 8 : 6, 0, Math.PI * 2);
-      view.ctx.fill();
-    });
-    const shown = Math.min(seq.length, Math.max(0, Math.ceil(buildProgress - 1e-6)));
-    const current = shown === 0 ? null : seq[shown - 1];
-    const deg = current ? Math.round(current.alpha * 180 / Math.PI) : 0;
-    document.getElementById("build-note").textContent = shown === 0
-      ? "Seed only. Algorithm 1 discards it after the last link. Illustration — not one of the 288 candidates."
-      : ("Link " + shown + " / 4 · " + current.name + " · q " + Math.round(current.q * 180 / Math.PI) + "° · α " + deg + "°. Lengths are the named modules or the Section 4.1 sets. Joint angles are for the drawing.");
-  }
-  function builderFrame(now) {
-    if (buildPlay) {
-      const dt = buildLast ? Math.min(0.05, (now - buildLast) / 1000) : 0.016;
-      buildProgress = Math.min(SEQUENCES[buildMode].length, buildProgress + dt * buildSpeed * 0.85);
-      if (buildProgress >= SEQUENCES[buildMode].length) {
-        buildPlay = false;
-        document.getElementById("build-play").textContent = "Play";
-      }
-    }
-    buildLast = now;
-    paintBuilder();
-    requestAnimationFrame(builderFrame);
-  }
-
-  /* ---------- draggable arm ---------- */
-  const arm = {
-    L0: [0.22, 0.06, 0.28],
-    A0: [0.4, 0, -0.9],
-    q: [0.5, 0.7, -0.4],
-    goal: { x: 0.42, y: 0.18 },
-    obs: { x: 0.3, y: 0.02, r: 0.055, on: false },
-    econ: false,
-    drag: null,
-    map: null
+  const PAGE = {
+    goals: [6, "Embeddings", ["signed distance between a query", "Algorithm 1"]],
+    obstacles: [5, "Equation 3", ["decreases exponentially", "spheres"]],
+    encoder: [5, "Figure 2", ["Figure 2"]],
+    "enc-goal": [5, "Figure 2", ["Figure 2"]],
+    "enc-obs": [5, "Figure 2", ["Figure 2"]],
+    "enc-e": [5, "Figure 2", ["Figure 2"]],
+    designer: [6, "Algorithm 1", ["Algorithm 1", "sequence of links"]],
+    "d-seed": [6, "Algorithm 1", ["Algorithm 1"]],
+    "d-dec": [6, "Algorithm 1", ["Algorithm 1"]],
+    "d-ff": [6, "Algorithm 1", ["Algorithm 1"]],
+    theta: [7, "Figure 4", ["Figure 4"]],
+    kinematics: [8, "Section 3.5", ["atan2", "pseudo-inverse"]],
+    "k-in": [8, "Section 3.5", ["atan2"]],
+    "k-mlp": [8, "Section 3.5", ["atan2"]],
+    q: [8, "Section 3.5", ["atan2"]],
+    fk: [5, "Equation 2", ["rotation theorem", "0.2"]],
+    loss: [4, "Equation 1", ["Problem statement", "hardware cost"]],
+    refine: [8, "Section 3.6", ["pseudo-inverse"]],
+    "v-mod": [9, "Section 4.2", ["15625", "150mm", "150 mm"]],
+    "v-mod-c": [7, "Figure 4", ["Gumbel-Softmax", "Figure 4"]],
+    "v-mod-o": [10, "Section 5.1", ["6.71"]],
+    "v-eco": [9, "Section 4.1", ["0.4", "economic"]],
+    "v-eco-c": [7, "Figure 4", ["Figure 4"]],
+    "v-eco-o": [14, "Table 2", ["Table 2", "96.53"]],
+    "v-free": [7, "Figure 4", ["Figure 4"]],
+    "v-free-c": [7, "Figure 4", ["Figure 4"]],
+    "v-free-o": [14, "Table 2", ["96.53"]]
   };
-  function shownLengths() {
-    if (!arm.econ) return { L: arm.L0.slice(), A: arm.A0.slice() };
-    return {
-      L: arm.L0.map((v) => (v < 0.1 ? 0 : clamp(v, 0.1, 0.4))),
-      A: arm.A0.map((a) => [0, Math.PI / 2, -Math.PI / 2].reduce((b, o) => Math.abs(o - a) < Math.abs(b - a) ? o : b))
-    };
-  }
-  function fkArm(q, L) {
-    let x = 0, y = 0, ang = 0;
-    const pts = [[0, 0]];
-    for (let i = 0; i < 3; i++) {
-      ang += q[i];
-      x += L[i] * Math.cos(ang);
-      y += L[i] * Math.sin(ang);
-      pts.push([x, y]);
-    }
-    return { x: x, y: y, pts: pts };
-  }
-  function jacArm(q, L) {
-    const pts = fkArm(q, L).pts;
-    const end = pts[3];
-    const J = [[0, 0, 0], [0, 0, 0]];
-    for (let j = 0; j < 3; j++) {
-      J[0][j] = -(end[1] - pts[j][1]);
-      J[1][j] = end[0] - pts[j][0];
-    }
-    return J;
-  }
-  function armStep() {
-    const geo = shownLengths();
-    const L = geo.L.map((v) => Math.max(v, 0.04));
-    const fk = fkArm(arm.q, L);
-    const ex = arm.goal.x - fk.x, ey = arm.goal.y - fk.y;
-    const J = jacArm(arm.q, L);
-    const lam = 0.04;
-    const a00 = J[0][0] * J[0][0] + J[0][1] * J[0][1] + J[0][2] * J[0][2] + lam;
-    const a01 = J[0][0] * J[1][0] + J[0][1] * J[1][1] + J[0][2] * J[1][2];
-    const a11 = J[1][0] * J[1][0] + J[1][1] * J[1][1] + J[1][2] * J[1][2] + lam;
-    const det = a00 * a11 - a01 * a01 || 1e-8;
-    const v0 = (a11 * ex - a01 * ey) / det;
-    const v1 = (-a01 * ex + a00 * ey) / det;
-    for (let j = 0; j < 3; j++) arm.q[j] += 0.55 * (J[0][j] * v0 + J[1][j] * v1);
-    if (arm.obs.on) {
-      const h = 1e-3;
-      for (let j = 0; j < 3; j++) {
-        const qp = arm.q.slice(), qm = arm.q.slice();
-        qp[j] += h; qm[j] -= h;
-        const gp = segClear(qp, L), gm = segClear(qm, L);
-        const g = (lcol(gp) - lcol(gm)) / (2 * h);
-        arm.q[j] -= 0.02 * W_COL * g;
-      }
-    }
-  }
-  function segClear(q, L) {
-    const pts = fkArm(q, L).pts;
-    let best = 1;
-    for (let i = 0; i < 3; i++) {
-      const ax = pts[i][0], ay = pts[i][1], bx = pts[i + 1][0], by = pts[i + 1][1];
-      const abx = bx - ax, aby = by - ay;
-      const den = abx * abx + aby * aby || 1e-8;
-      let t = ((arm.obs.x - ax) * abx + (arm.obs.y - ay) * aby) / den;
-      t = clamp(t, 0, 1);
-      const d = Math.hypot(arm.obs.x - (ax + t * abx), arm.obs.y - (ay + t * aby));
-      best = Math.min(best, d - arm.obs.r - 0.04);
-    }
-    return best;
-  }
-  function paintArm() {
-    const node = document.getElementById("arm-canvas");
-    const view = prepare(node);
-    const geo = shownLengths();
-    const Ldraw = geo.L.map((v) => Math.max(v, arm.econ ? 0 : 0.04));
-    const fk = fkArm(arm.q, Ldraw.map((v) => Math.max(v, 0.001)));
-    const xs = fk.pts.map((p) => p[0]).concat([arm.goal.x, arm.obs.x]);
-    const ys = fk.pts.map((p) => p[1]).concat([arm.goal.y, arm.obs.y]);
-    const minX = Math.min.apply(null, xs) - 0.12, maxX = Math.max.apply(null, xs) + 0.12;
-    const minY = Math.min.apply(null, ys) - 0.12, maxY = Math.max.apply(null, ys) + 0.12;
-    const scale = Math.min((view.w - 24) / (maxX - minX), (view.h - 24) / (maxY - minY));
-    function X(x) { return 12 + (x - minX) * scale; }
-    function Y(y) { return view.h - 12 - (y - minY) * scale; }
-    arm.map = { X: X, Y: Y, minX: minX, minY: minY, scale: scale, h: view.h };
-    if (arm.obs.on) {
-      view.ctx.fillStyle = "rgba(224,154,62,0.35)";
-      view.ctx.beginPath();
-      view.ctx.arc(X(arm.obs.x), Y(arm.obs.y), (arm.obs.r + T_COL) * scale, 0, Math.PI * 2);
-      view.ctx.fill();
-      view.ctx.fillStyle = "#c98512";
-      view.ctx.beginPath();
-      view.ctx.arc(X(arm.obs.x), Y(arm.obs.y), arm.obs.r * scale, 0, Math.PI * 2);
-      view.ctx.fill();
-    }
-    view.ctx.strokeStyle = "#1e3a5f";
-    view.ctx.lineWidth = 8;
-    view.ctx.lineCap = "round";
-    view.ctx.beginPath();
-    fk.pts.forEach((p, i) => { const s = [X(p[0]), Y(p[1])]; if (i === 0) view.ctx.moveTo(s[0], s[1]); else view.ctx.lineTo(s[0], s[1]); });
-    view.ctx.stroke();
-    fk.pts.forEach((p, i) => {
-      view.ctx.fillStyle = i === 0 ? "#243044" : "#e09a3e";
-      view.ctx.beginPath();
-      view.ctx.arc(X(p[0]), Y(p[1]), 6, 0, Math.PI * 2);
-      view.ctx.fill();
+
+  let selected = "encoder";
+  let stepAt = 0;
+
+  function renderCode(id) {
+    const spec = SRC[id];
+    document.getElementById("code-title").textContent = spec.title;
+    const tag = document.getElementById("code-tag");
+    tag.textContent = spec.tag;
+    tag.className = "tag" + (spec.tag === "code" ? " code" : "");
+    const pre = document.getElementById("src");
+    pre.replaceChildren();
+    spec.lines.forEach((line, i) => {
+      const row = document.createElement("div");
+      if (i > 0) row.className = "hot";
+      const ln = document.createElement("span");
+      ln.className = "ln";
+      ln.textContent = String(i + 1);
+      const tx = document.createElement("span");
+      tx.textContent = line;
+      row.append(ln, tx);
+      pre.appendChild(row);
     });
-    view.ctx.fillStyle = "#8c3a2f";
-    view.ctx.beginPath();
-    view.ctx.arc(X(arm.goal.x), Y(arm.goal.y), 7, 0, Math.PI * 2);
-    view.ctx.fill();
-    const err = Math.hypot(fk.x - arm.goal.x, fk.y - arm.goal.y) * 1000;
-    const lens = geo.L.map((v) => v.toFixed(2)).join(", ");
-    const angs = geo.A.map((v) => Math.round(v * 180 / Math.PI) + "°").join(", ");
-    document.getElementById("arm-note").textContent =
-      (arm.econ ? "Snapped to Section 4.1. " : "Free drawing lengths. ") +
-      "a or d = [" + lens + "] m · α = [" + angs + "]. Drag error " + err.toFixed(0) +
-      " mm in this drawing, not a Section 5 result. Link 2 starts at 0.06 m so the snap to 0 is visible. Obstacle radius is part of the drawing.";
-  }
-  function armPointer(event) {
-    const rect = event.currentTarget.getBoundingClientRect();
-    const px = event.clientX - rect.left, py = event.clientY - rect.top;
-    if (!arm.map) return { x: 0, y: 0, px: px, py: py };
-    const x = arm.map.minX + (px - 12) / arm.map.scale;
-    const y = arm.map.minY + (arm.map.h - 12 - py) / arm.map.scale;
-    return { x: x, y: y, px: px, py: py };
-  }
-  function armFrame() {
-    if (!arm.drag) armStep();
-    paintArm();
-    requestAnimationFrame(armFrame);
+    const jump = PAGE[id];
+    document.getElementById("cap").textContent = spec.tag === "code"
+      ? "Public code, default config. The paper’s Table A.2 is the matching published width and depth."
+      : "From the paper. The PDF on the left is that passage.";
+    if (follow && jump) showPaper(jump[0], jump[1], jump[2]);
   }
 
-  /* ---------- collision ---------- */
-  const col = { sd: 4, sweep: false, sweepDir: 1 };
-  function paintCol() {
-    const node = document.getElementById("col-canvas");
-    const view = prepare(node);
-    const c = view.ctx;
-    const sd = col.sd;
-    const loss = lcol(sd / 1000);
-    const grad = lcolGrad(sd / 1000);
-    const x0 = 48, x1 = view.w * 0.62, y0 = 16, y1 = view.h - 78;
-    const sdMin = -20, sdMax = 40;
-    let yMax = 1.2;
-    for (let mm = -20; mm <= 0; mm += 2) yMax = Math.max(yMax, lcol(mm / 1000));
-    function X(mm) { return x0 + (mm - sdMin) / (sdMax - sdMin) * (x1 - x0); }
-    function Y(v) { return y1 - clamp(v / yMax, 0, 1) * (y1 - y0); }
-    c.strokeStyle = "#d9d0c3";
-    c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0, y1); c.lineTo(x1, y1); c.stroke();
-    c.strokeStyle = "#a85b32";
-    c.setLineDash([4, 3]);
-    c.beginPath(); c.moveTo(X(10), y0); c.lineTo(X(10), y1); c.stroke();
-    c.setLineDash([]);
-    c.strokeStyle = "#1e3a5f";
-    c.lineWidth = 2;
-    c.beginPath();
-    for (let mm = sdMin; mm <= sdMax; mm += 0.5) {
-      const x = X(mm), y = Y(lcol(mm / 1000));
-      if (mm === sdMin) c.moveTo(x, y); else c.lineTo(x, y);
+  function select(id) {
+    selected = id;
+    document.querySelectorAll(".blk").forEach((el) => el.classList.toggle("on", el.dataset.id === id));
+    const button = document.querySelector('.blk[data-id="' + id + '"]');
+    if (button && button.dataset.group) {
+      document.querySelectorAll(".group").forEach((g) => g.classList.toggle("open", g.id === button.dataset.group));
     }
-    c.stroke();
-    c.fillStyle = "#a85b32";
-    c.beginPath(); c.arc(X(sd), Y(loss), 5, 0, Math.PI * 2); c.fill();
-    c.fillStyle = "#5c564c";
-    c.font = "12px sans-serif";
-    c.fillText("t = 10 mm", X(10) + 6, y0 + 12);
-    const baseY = view.h - 36;
-    const gap = sd;
-    c.strokeStyle = "#1e3a5f";
-    c.lineWidth = 16;
-    c.lineCap = "round";
-    c.beginPath(); c.moveTo(x0, baseY); c.lineTo(x0 + 90, baseY); c.stroke();
-    const sx = x0 + 90 + 16 + Math.max(-30, gap);
-    c.fillStyle = sd <= 10 ? "#e09a3e" : "#9aa7b5";
-    c.beginPath(); c.arc(sx, baseY, 18, 0, Math.PI * 2); c.fill();
-    if (sd <= 10) {
-      c.strokeStyle = "#8c3a2f";
-      c.lineWidth = 3;
-      const len = clamp(Math.abs(grad) * 0.004, 8, 36);
-      c.beginPath();
-      c.moveTo(sx, baseY);
-      c.lineTo(sx + len, baseY - len * 0.2);
-      c.stroke();
-    }
-    document.getElementById("col-note").textContent =
-      "sd = " + sd.toFixed(1) + " mm. L_col = " + loss.toFixed(3) +
-      ". Slope dL/dsd = " + grad.toFixed(1) + " per meter. w_col L_col = " + (W_COL * loss).toFixed(3) +
-      " with w_col = 0.6. The slope is the derivative of Equation 3, not a measured gradient. Drag the sphere or press Sweep.";
-    col._hit = { sx: sx, sy: baseY };
-  }
-  function colFrame() {
-    if (col.sweep) {
-      col.sd += col.sweepDir * 0.45;
-      if (col.sd > 36) col.sweepDir = -1;
-      if (col.sd < -18) col.sweepDir = 1;
-    }
-    paintCol();
-    requestAnimationFrame(colFrame);
+    renderCode(id);
+    if (button) button.scrollIntoView({ block: "nearest" });
   }
 
-  /* ---------- IK filmstrip ---------- */
-  const IK = { L1: 0.25, L2: 0.25, goal: [0.32, 0.12], obs: [0.22, 0.02], obsR: 0.04 };
-  let ikQj = [0.2, 0.4], ikQa = [0.2, 0.4], ikPhase = "jacobian", ikStep = 0, ikRunning = true;
-  function fk2(q) {
-    return [
-      IK.L1 * Math.cos(q[0]) + IK.L2 * Math.cos(q[0] + q[1]),
-      IK.L1 * Math.sin(q[0]) + IK.L2 * Math.sin(q[0] + q[1])
-    ];
-  }
-  function ikSigned(q) {
-    function seg(a, b) {
-      const abx = b[0] - a[0], aby = b[1] - a[1];
-      const den = abx * abx + aby * aby || 1e-9;
-      let t = ((IK.obs[0] - a[0]) * abx + (IK.obs[1] - a[1]) * aby) / den;
-      t = clamp(t, 0, 1);
-      return Math.hypot(IK.obs[0] - (a[0] + t * abx), IK.obs[1] - (a[1] + t * aby));
+  document.getElementById("board").addEventListener("click", (event) => {
+    const button = event.target.closest(".blk");
+    if (!button) return;
+    const group = button.dataset.group;
+    if (group && selected === button.dataset.id) {
+      document.getElementById(group).classList.toggle("open");
+      return;
     }
-    const p0 = [0, 0];
-    const p1 = [IK.L1 * Math.cos(q[0]), IK.L1 * Math.sin(q[0])];
-    const p2 = fk2(q);
-    return Math.min(seg(p0, p1), seg(p1, p2)) - IK.obsR - 0.05;
-  }
-  function ikPose(q) {
-    const p = fk2(q);
-    return Math.hypot(p[0] - IK.goal[0], p[1] - IK.goal[1]);
-  }
-  function ikLoss(q) { return W_D * ikPose(q) + W_COL * lcol(ikSigned(q)); }
-  function jacStep(q) {
-    const p = fk2(q);
-    const ex = IK.goal[0] - p[0], ey = IK.goal[1] - p[1];
-    const s1 = Math.sin(q[0]), c1 = Math.cos(q[0]);
-    const s12 = Math.sin(q[0] + q[1]), c12 = Math.cos(q[0] + q[1]);
-    const j00 = -IK.L1 * s1 - IK.L2 * s12, j01 = -IK.L2 * s12;
-    const j10 = IK.L1 * c1 + IK.L2 * c12, j11 = IK.L2 * c12;
-    const lam = 0.05;
-    const a00 = j00 * j00 + j01 * j01 + lam, a01 = j00 * j10 + j01 * j11, a11 = j10 * j10 + j11 * j11 + lam;
-    const det = a00 * a11 - a01 * a01 || 1e-8;
-    const v0 = (a11 * ex - a01 * ey) / det, v1 = (-a01 * ex + a00 * ey) / det;
-    return [q[0] + 0.45 * (j00 * v0 + j01 * v1), q[1] + 0.45 * (j10 * v0 + j11 * v1)];
-  }
-  function adamish(q) {
-    const h = 1e-3;
-    const next = q.slice();
-    for (let k = 0; k < 2; k++) {
-      const qp = q.slice(), qm = q.slice();
-      qp[k] += h; qm[k] -= h;
-      next[k] -= 0.015 * (ikLoss(qp) - ikLoss(qm)) / (2 * h);
-    }
-    return next;
-  }
-  function drawPanel(c, box, q, title) {
-    c.save();
-    c.beginPath();
-    c.rect(box.x, box.y, box.w, box.h);
-    c.clip();
-    c.fillStyle = "rgba(255,253,248,0.65)";
-    c.fillRect(box.x, box.y, box.w, box.h);
-    const xMin = -0.08, xMax = 0.58, yMin = -0.22, yMax = 0.42;
-    function X(x) { return box.x + 8 + (x - xMin) / (xMax - xMin) * (box.w - 16); }
-    function Y(y) { return box.y + box.h - 8 - (y - yMin) / (yMax - yMin) * (box.h - 22); }
-    c.fillStyle = "rgba(224,154,62,0.28)";
-    c.beginPath();
-    c.arc(X(IK.obs[0]), Y(IK.obs[1]), (IK.obsR + 0.01) / (xMax - xMin) * (box.w - 16), 0, 7);
-    c.fill();
-    c.fillStyle = "#c98512";
-    c.beginPath();
-    c.arc(X(IK.obs[0]), Y(IK.obs[1]), IK.obsR / (xMax - xMin) * (box.w - 16), 0, 7);
-    c.fill();
-    const p1 = [IK.L1 * Math.cos(q[0]), IK.L1 * Math.sin(q[0])];
-    const p2 = fk2(q);
-    c.strokeStyle = "rgba(30,58,95,0.18)";
-    c.lineWidth = 14;
-    c.lineCap = "round";
-    c.beginPath();
-    c.moveTo(X(0), Y(0)); c.lineTo(X(p1[0]), Y(p1[1])); c.lineTo(X(p2[0]), Y(p2[1]));
-    c.stroke();
-    c.strokeStyle = "#1e3a5f";
-    c.lineWidth = 2.5;
-    c.stroke();
-    c.fillStyle = "#8c3a2f";
-    c.beginPath(); c.arc(X(IK.goal[0]), Y(IK.goal[1]), 4, 0, 7); c.fill();
-    c.fillStyle = "#1c1915";
-    c.font = "12px sans-serif";
-    c.fillText(title, box.x + 8, box.y + 14);
-    c.restore();
-  }
-  function paintIk() {
-    const view = prepare(document.getElementById("ik-canvas"));
-    const w = (view.w - 16) / 3;
-    drawPanel(view.ctx, { x: 4, y: 4, w: w, h: view.h - 8 }, [0.2, 0.4], "1 · guess");
-    drawPanel(view.ctx, { x: 8 + w, y: 4, w: w, h: view.h - 8 }, ikQj, "2 · Jacobian");
-    drawPanel(view.ctx, { x: 12 + 2 * w, y: 4, w: w, h: view.h - 8 }, ikQa, "3 · Adam");
-    const q = Math.atan2(Math.sin(ikQj[0]), Math.cos(ikQj[0]));
-    document.getElementById("ik-note").textContent =
-      "Guess atan2 angle " + (0.2).toFixed(2) + " rad. Jacobian error " + (ikPose(ikQj) * 1000).toFixed(1) +
-      " mm, clearance " + (ikSigned(ikQj) * 1000).toFixed(1) + " mm. Adam error " + (ikPose(ikQa) * 1000).toFixed(1) +
-      " mm, clearance " + (ikSigned(ikQa) * 1000).toFixed(1) + " mm. Links are 0.25 m, radius 50 mm. Goal and obstacle belong to the drawing. Current Jacobian angle " + q.toFixed(2) + " rad.";
-  }
-  function ikFrame() {
-    if (ikRunning) {
-      if (ikPhase === "jacobian") {
-        ikQj = jacStep(ikQj);
-        ikQa = ikQj.slice();
-        ikStep += 1;
-        if (ikStep > 22) { ikPhase = "adam"; ikStep = 0; }
-      } else if (ikPhase === "adam") {
-        ikQa = adamish(ikQa);
-        ikStep += 1;
-        if (ikStep > 26) ikRunning = false;
-      }
-    }
-    paintIk();
-    requestAnimationFrame(ikFrame);
-  }
+    if (group) document.querySelectorAll(".group").forEach((g) => g.classList.remove("open"));
+    select(button.dataset.id);
+    if (group) document.getElementById(group).classList.add("open");
+  });
 
-  /* ---------- dashboard ---------- */
-  const DASH = [
-    { id: "time", name: "Time", page: 10, label: "Section 5.1", query: ["6.71", "283ms"], note: "Section 5.1 averages. Bar length is log₁₀ of seconds so 283 ms stays visible. Labels are the printed durations.", rows: [
-      { name: "Generate 8", value: 28, text: "283 ms", ours: true },
-      { name: "Optimize 8", value: 48, text: "6.71 s", ours: true },
-      { name: "Genetic algorithm", value: 86, text: "59 min" },
-      { name: "Brute force", value: 100, text: "71 min" }
-    ], max: 100 },
-    { id: "rank", name: "Percentile", page: 10, label: "Section 5.1", query: ["98.2"], note: "Where the best robot sits in that task’s brute-force distribution. 100 would be the exhaustive best.", rows: [
-      { name: "Ours, average", value: 98.2, text: "98.2", ours: true },
-      { name: "Ours, lowest", value: 87.0, text: "87.0", ours: true },
-      { name: "GA, average", value: 89.4, text: "89.4" },
-      { name: "GA, lowest", value: 45.9, text: "45.9" }
-    ], max: 100 },
-    { id: "t1", name: "Table 1", page: 11, label: "Table 1", query: ["Table 1", "UR15"], note: "Table 1. Switch the column. UR15 also “solved 13 of 36” in the text; the table prints 36%.", subs: ["Solved tasks", "Solved goals", "Position error"], sub: 0, sets: [
-      { max: 100, rows: [{ name: "Ours", value: 53, text: "53%", ours: true }, { name: "UR15", value: 36, text: "36%" }, { name: "UR20", value: 33, text: "33%" }, { name: "ABB2600", value: 28, text: "28%" }] },
-      { max: 100, rows: [{ name: "Ours", value: 84.38, text: "84.38%", ours: true }, { name: "UR15", value: 82.29, text: "82.29%" }, { name: "UR20", value: 77.43, text: "77.43%" }, { name: "ABB2600", value: 75.69, text: "75.69%" }] },
-      { max: 20.5, rows: [{ name: "Ours", value: 6.06, text: "6.06 mm", ours: true }, { name: "UR15", value: 7.27, text: "7.27 mm" }, { name: "UR20", value: 7.62, text: "7.62 mm" }, { name: "ABB2600", value: 20.5, text: "20.50 mm" }] }
-    ]},
-    { id: "work", name: "Workspace", page: 12, label: "Section 5.2", query: ["19.7"], note: "Best robot, Section 5.2. Counts are out of 1,000. Percents are printed as percents, not converted.", subs: ["Counts", "Percents"], sub: 0, sets: [
-      { max: 1000, rows: [{ name: "6-DOF position", value: 1000, text: "1000", ours: true }, { name: "5-DOF position", value: 958, text: "958", ours: true }, { name: "6-DOF symmetry", value: 937, text: "937", ours: true }] },
-      { max: 100, rows: [{ name: "6-DOF full pose", value: 91.5, text: "91.5%", ours: true }, { name: "5-DOF symmetry", value: 47.3, text: "47.3%", ours: true }] }
-    ]},
-    { id: "fig9", name: "Figure 9", page: 13, label: "Figure 9", query: ["Figure 9"], note: "Figure 9 slices. 64.4% then 75.0% follow 4-DOF then 3-DOF. 6.3 mm is called a 4× improvement on 26.5 mm.", subs: ["32 obstacles", "No obstacles"], sub: 0, sets: [
-      { max: 100, rows: [{ name: "4-DOF before", value: 26.9, text: "26.9%" }, { name: "4-DOF after", value: 64.4, text: "64.4%", ours: true }, { name: "3-DOF before", value: 55.6, text: "55.6%" }, { name: "3-DOF after", value: 75.0, text: "75.0%", ours: true }] },
-      { max: 26.5, rows: [{ name: "4-DOF best", value: 6.3, text: "6.3 mm", ours: true }, { name: "3-DOF best", value: 26.5, text: "26.5 mm" }] }
-    ]},
-    { id: "t2", name: "Table 2", page: 14, label: "Table 2", query: ["Table 2", "96.53"], note: "Table 2, best robot, 36 tasks, all collision-free. Free solves 28, economic 24, modular 19.", subs: ["Tasks", "Goals", "Error"], sub: 0, sets: [
-      { max: 36, rows: [{ name: "Free", value: 28, text: "28", ours: true }, { name: "Economic", value: 24, text: "24" }, { name: "Modular", value: 19, text: "19" }] },
-      { max: 100, rows: [{ name: "Free", value: 96.53, text: "96.53%", ours: true }, { name: "Economic", value: 92.01, text: "92.01%" }, { name: "Modular", value: 84.38, text: "84.38%" }] },
-      { max: 6.06, rows: [{ name: "Free", value: 1, text: "1.00 mm", ours: true }, { name: "Economic", value: 1.7, text: "1.70 mm" }, { name: "Modular", value: 6.06, text: "6.06 mm" }] }
-    ]},
-    { id: "enc", name: "Encoder", page: 15, label: "Section 5.4", query: ["6.32", "12.66"], note: "Section 5.4. Position error improves by 30% with the set transformer. Orientation error stays comparable.", subs: ["Obstacle cm", "UR20 clear"], sub: 0, sets: [
-      { max: 12.66, rows: [{ name: "Set transformer", value: 6.32, text: "6.32 cm", ours: true }, { name: "Feedforward", value: 12.66, text: "12.66 cm" }] },
-      { max: 100, rows: [{ name: "Set transformer", value: 95.06, text: "95.06%", ours: true }, { name: "Feedforward", value: 87.33, text: "87.33%" }] }
-    ]},
-    { id: "eq9", name: "Eq. 9", page: 8, label: "Equation 9", query: ["rotational symmetry"], note: "", dial: true },
-    { id: "hw", name: "Hardware", page: 15, label: "Figure 11", query: ["Figure 11", "physical validation"], note: "Section 5.5: 3 obstacles, 36 poses, 8 designs, 3 fit the stock, 1 built. 0.6 mm and 3.4° projected. Dashed gaps are not in the caption.", hw: true }
-  ];
-  let dashId = "time";
-  let dialDeg = 3.4;
-  function activeDash() { return DASH.find((tab) => tab.id === dashId); }
-  function renderBars(rows, max) {
-    const host = document.getElementById("dash-bars");
-    host.replaceChildren();
-    rows.forEach((row) => {
-      const line = document.createElement("div");
-      line.className = "bar-row";
-      const name = document.createElement("span");
-      name.textContent = row.name;
-      const track = document.createElement("div");
-      track.className = "track";
-      const fill = document.createElement("div");
-      fill.className = "fill" + (row.ours ? " ours" : "");
-      track.appendChild(fill);
-      const num = document.createElement("span");
-      num.className = "num";
-      num.textContent = row.text;
-      line.append(name, track, num);
-      host.appendChild(line);
-      const pct = max > 0 ? clamp(row.value / max * 100, 0, 100) : 0;
-      requestAnimationFrame(() => { fill.style.width = pct + "%"; });
-    });
-  }
-  function paintDial() {
-    const view = prepare(document.getElementById("dial-canvas"));
-    const c = view.ctx;
-    const cx = 90, cy = view.h * 0.62, r = 58;
-    const phi = dialDeg * Math.PI / 180;
-    c.strokeStyle = "#d9d0c3";
-    c.beginPath(); c.arc(cx, cy, r, Math.PI, 2 * Math.PI); c.stroke();
-    c.strokeStyle = "#1e3a5f";
-    c.lineWidth = 4;
-    c.beginPath();
-    c.arc(cx, cy, r, Math.PI, Math.PI + phi);
-    c.stroke();
-    c.fillStyle = "#a85b32";
-    c.beginPath();
-    c.arc(cx + Math.cos(Math.PI + phi) * r, cy + Math.sin(Math.PI + phi) * r, 6, 0, 7);
-    c.fill();
-    const mark = 3.4 * Math.PI / 180;
-    c.fillStyle = "#1e3a5f";
-    c.beginPath();
-    c.arc(cx + Math.cos(Math.PI + mark) * r, cy + Math.sin(Math.PI + mark) * r, 3, 0, 7);
-    c.fill();
-    const expr = (1 - Math.cos(phi)) / 2;
-    c.fillStyle = "#1c1915";
-    c.font = "14px sans-serif";
-    c.fillText("φ = " + dialDeg.toFixed(1) + "°", 180, cy - 10);
-    c.fillText("Eq. 9 = " + expr.toFixed(4), 180, cy + 14);
-    document.getElementById("dash-note").textContent =
-      "Drag the arc. Equation 9 equals (1 − cos φ) / 2 when φ is the angle between z axes. The dot at 3.4° is the Section 5.5 projected error. The value is the formula, not another trial.";
-  }
-  function paintDash(jump) {
-    const tab = activeDash();
-    document.querySelectorAll("#dash-tabs button").forEach((button) => {
-      button.setAttribute("aria-pressed", String(button.dataset.tab === tab.id));
-    });
-    const sub = document.getElementById("dash-sub");
-    sub.replaceChildren();
-    document.getElementById("dial-wrap").classList.toggle("on", !!tab.dial);
-    document.getElementById("hw-wrap").classList.toggle("on", !!tab.hw);
-    document.getElementById("dash-bars").style.display = tab.dial || tab.hw ? "none" : "grid";
-    if (tab.subs) {
-      tab.subs.forEach((name, index) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.textContent = name;
-        button.setAttribute("aria-pressed", String(index === tab.sub));
-        button.addEventListener("click", () => { tab.sub = index; paintDash(false); });
-        sub.appendChild(button);
-      });
-      const set = tab.sets[tab.sub];
-      renderBars(set.rows, set.max);
-      document.getElementById("dash-note").textContent = tab.note;
-    } else if (tab.dial) {
-      paintDial();
-    } else if (tab.hw) {
-      document.getElementById("dash-bars").replaceChildren();
-      document.getElementById("dash-note").textContent = tab.note;
-    } else {
-      renderBars(tab.rows, tab.max);
-      document.getElementById("dash-note").textContent = tab.note;
-    }
-    if (jump) jumpTo(tab.page, tab.label, tab.query);
-  }
+  document.getElementById("view-arch").addEventListener("click", () => {
+    document.getElementById("arch").classList.remove("off");
+    document.getElementById("compare").classList.remove("on");
+    document.getElementById("view-arch").setAttribute("aria-pressed", "true");
+    document.getElementById("view-compare").setAttribute("aria-pressed", "false");
+    select(selected && SRC[selected] && !selected.startsWith("v-") ? selected : "encoder");
+  });
+  document.getElementById("view-compare").addEventListener("click", () => {
+    document.getElementById("arch").classList.add("off");
+    document.getElementById("compare").classList.add("on");
+    document.getElementById("view-arch").setAttribute("aria-pressed", "false");
+    document.getElementById("view-compare").setAttribute("aria-pressed", "true");
+    select("v-mod-c");
+  });
+  document.getElementById("step-flow").addEventListener("click", () => {
+    document.getElementById("arch").classList.remove("off");
+    document.getElementById("compare").classList.remove("on");
+    document.getElementById("view-arch").setAttribute("aria-pressed", "true");
+    document.getElementById("view-compare").setAttribute("aria-pressed", "false");
+    stepAt = (stepAt + 1) % ORDER.length;
+    select(ORDER[stepAt]);
+  });
 
-  function buildKpis() {
-    const host = document.getElementById("kpis");
-    KPIS.forEach((item) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "kpi";
-      button.innerHTML = "<b>" + item.big + "</b><span>" + item.small + "</span>";
-      button.addEventListener("click", () => jumpTo(item.page, item.label, item.query.split("|")));
-      host.appendChild(button);
-    });
-  }
-  function buildTabs() {
-    const host = document.getElementById("dash-tabs");
-    DASH.forEach((tab) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.dataset.tab = tab.id;
-      button.textContent = tab.name;
-      button.addEventListener("click", () => { dashId = tab.id; paintDash(true); });
-      host.appendChild(button);
-    });
-  }
-
-  /* ---------- PDF tour ---------- */
-  function queriesOf(stop) { return (stop.dataset.query || "").split("|").filter(Boolean); }
-  function setActive(stop) {
-    stops.forEach((item) => item.classList.toggle("active", item === stop));
-    toc.querySelectorAll("button").forEach((button, index) => button.classList.toggle("on", stops[index] === stop));
-    const index = stops.indexOf(stop);
-    const next = document.getElementById("next-stop");
-    const prev = document.getElementById("prev-stop");
-    next.disabled = index >= stops.length - 1;
-    prev.disabled = index <= 0;
-    next.textContent = index < stops.length - 1 ? "Next · " + stops[index + 1].querySelector("h2").textContent : "End of the tour";
-    prev.textContent = "Previous";
-  }
-  function focusStop(stop) {
-    pin = stop;
-    follow = true;
-    paintFollow();
-    setActive(stop);
-    stop.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    showPaper(Number(stop.dataset.page), stop.dataset.label, queriesOf(stop));
-    window.setTimeout(() => { if (pin === stop) pin = null; }, 900);
-  }
-  function paintFollow() {
-    followBtn.textContent = follow ? "Following the tour" : "Follow the tour";
-    followBtn.classList.toggle("follow-off", !follow);
-  }
+  function queriesOf(list) { return list || []; }
   function highlight(items, viewport, queries) {
     highlights.replaceChildren();
     if (!queries || !queries.length) return 0;
@@ -1151,9 +581,8 @@
       if (!item.str) return;
       const piece = item.str.toLowerCase().replace(/\u00ad/g, "");
       for (const ch of piece) {
-        if (/\s/.test(ch)) {
-          if (!norm.endsWith(" ")) { norm += " "; map.push(index); }
-        } else { norm += ch; map.push(index); }
+        if (/\s/.test(ch)) { if (!norm.endsWith(" ")) { norm += " "; map.push(index); } }
+        else { norm += ch; map.push(index); }
       }
       if (norm && !norm.endsWith(" ")) { norm += " "; map.push(index); }
     });
@@ -1192,12 +621,12 @@
       const sheet = document.getElementById("sheet");
       const maxScroll = Math.max(0, sheet.offsetHeight - stage.clientHeight + 8);
       const target = Math.min(maxScroll, Math.max(0, first.offsetTop - 36));
-      const viewTop = stage.scrollTop;
-      const viewBottom = viewTop + stage.clientHeight;
+      const viewTop = stage.scrollTop, viewBottom = viewTop + stage.clientHeight;
       if (first.offsetTop < viewTop + 12 || first.offsetTop > viewBottom - 48) stage.scrollTo({ top: target, behavior: "auto" });
     }
     return highlights.childElementCount;
   }
+
   async function renderPage(pageNumber, label, queries) {
     if (!pdfDoc) return null;
     const page = Math.min(pdfDoc.numPages, Math.max(1, pageNumber));
@@ -1211,8 +640,6 @@
     const scale = Math.max(0.6, (stage.clientWidth - 28) / base.width);
     const viewport = pdfPage.getViewport({ scale: scale });
     const outputScale = Math.min(window.devicePixelRatio || 1, 2);
-    const cssWidth = Math.floor(viewport.width) + "px";
-    const cssHeight = Math.floor(viewport.height) + "px";
     buffer.width = Math.floor(viewport.width * outputScale);
     buffer.height = Math.floor(viewport.height * outputScale);
     if (renderTask) { renderTask.cancel(); renderTask = null; }
@@ -1222,31 +649,26 @@
       transform: outputScale !== 1 ? [outputScale, 0, 0, outputScale, 0, 0] : null
     });
     try { await renderTask.promise; }
-    catch (err) {
-      if (err && err.name === "RenderingCancelledException") return;
-      throw err;
-    }
+    catch (err) { if (err && err.name === "RenderingCancelledException") return; throw err; }
     if (gen !== renderGen) return;
     canvas.width = buffer.width;
     canvas.height = buffer.height;
-    canvas.style.width = cssWidth;
-    canvas.style.height = cssHeight;
-    highlights.style.width = cssWidth;
-    highlights.style.height = cssHeight;
+    canvas.style.width = Math.floor(viewport.width) + "px";
+    canvas.style.height = Math.floor(viewport.height) + "px";
+    highlights.style.width = canvas.style.width;
+    highlights.style.height = canvas.style.height;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(buffer, 0, 0);
     const text = await pdfPage.getTextContent();
     if (gen !== renderGen) return;
     const marks = highlight(text.items, viewport, queries || []);
     ring.classList.add("on");
-    canvas.setAttribute("aria-label", "Page " + page + " of " + pdfDoc.numPages + (label ? ", " + label : ""));
     statusEl.textContent = "";
     window.__rgd.page = page;
     window.__rgd.highlights = marks;
     return marks;
   }
   function showPaper(page, label, queries) {
-    window.clearTimeout(followTimer);
     Promise.resolve(renderPage(page, label, queries)).catch((err) => {
       if (err && err.name === "RenderingCancelledException") return;
       statusEl.textContent = "Could not draw that page. " + (err && err.message ? err.message : "");
@@ -1254,223 +676,50 @@
   }
   function stepPage(delta) {
     follow = false;
-    paintFollow();
+    followBtn.textContent = "Follow the diagram";
     showPaper(currentPage + delta, "Page " + (currentPage + delta), []);
   }
-  function jumpTo(page, label, queries) {
-    hold = true;
-    follow = true;
-    paintFollow();
-    showPaper(page, label, queries);
-    window.setTimeout(() => { hold = false; }, 1600);
-  }
-  function buildToc() {
-    stops.forEach((stop) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = stop.querySelector("h2").textContent;
-      button.addEventListener("click", () => focusStop(stop));
-      toc.appendChild(button);
-    });
-  }
-
-  buildKpis();
-  buildTabs();
-  buildToc();
-  setActive(stops[0]);
-  paintPipe();
-  paintBuilder();
-  paintArm();
-  paintCol();
-  paintIk();
-  paintDash(false);
-  paintFollow();
-
-  document.getElementById("pipe-modes").addEventListener("click", (event) => {
-    const button = event.target.closest("button[data-mode]");
-    if (!button) return;
-    pipeMode = button.dataset.mode;
-    document.querySelectorAll("#pipe-modes button[data-mode]").forEach((item) => item.setAttribute("aria-pressed", "false"));
-    button.setAttribute("aria-pressed", "true");
-    startPipe();
-  });
-  document.getElementById("pipe-next").addEventListener("click", () => {
-    pipeMode = "step";
-    document.querySelectorAll("#pipe-modes button[data-mode]").forEach((item) => item.setAttribute("aria-pressed", String(item.dataset.mode === "step")));
-    pipeStep = (pipeStep + 1) % PIPE.length;
-    startPipe();
-  });
-  document.getElementById("build-modes").addEventListener("click", (event) => {
-    const button = event.target.closest("button[data-mode]");
-    if (!button) return;
-    buildMode = button.dataset.mode;
-    buildProgress = 0;
-    buildPlay = true;
-    buildLast = 0;
-    document.getElementById("build-play").textContent = "Pause";
-    document.querySelectorAll("#build-modes button[data-mode]").forEach((item) => item.setAttribute("aria-pressed", "false"));
-    button.setAttribute("aria-pressed", "true");
-  });
-  document.getElementById("build-play").addEventListener("click", () => {
-    buildPlay = !buildPlay;
-    if (buildPlay && buildProgress >= SEQUENCES[buildMode].length) buildProgress = 0;
-    document.getElementById("build-play").textContent = buildPlay ? "Pause" : "Play";
-  });
-  document.getElementById("build-step").addEventListener("click", () => {
-    buildPlay = false;
-    document.getElementById("build-play").textContent = "Play";
-    buildProgress = Math.min(SEQUENCES[buildMode].length, Math.floor(buildProgress) + 1);
-    paintBuilder();
-  });
-  document.getElementById("build-speed").addEventListener("click", () => {
-    buildSpeed = buildSpeed === 1 ? 2 : buildSpeed === 2 ? 0.5 : 1;
-    document.getElementById("build-speed").textContent = buildSpeed + "×";
-  });
-  document.getElementById("arm-econ").addEventListener("click", () => {
-    arm.econ = !arm.econ;
-    document.getElementById("arm-econ").setAttribute("aria-pressed", String(arm.econ));
-  });
-  document.getElementById("arm-obs").addEventListener("click", () => {
-    arm.obs.on = !arm.obs.on;
-    document.getElementById("arm-obs").setAttribute("aria-pressed", String(arm.obs.on));
-  });
-  const armCanvas = document.getElementById("arm-canvas");
-  armCanvas.addEventListener("pointerdown", (event) => {
-    const p = armPointer(event);
-    const gd = Math.hypot(p.x - arm.goal.x, p.y - arm.goal.y);
-    const od = Math.hypot(p.x - arm.obs.x, p.y - arm.obs.y);
-    if (arm.obs.on && od < gd && od < 0.12) arm.drag = "obs";
-    else arm.drag = "goal";
-    armCanvas.setPointerCapture(event.pointerId);
-  });
-  armCanvas.addEventListener("pointermove", (event) => {
-    if (!arm.drag) return;
-    const p = armPointer(event);
-    if (arm.drag === "obs") { arm.obs.x = p.x; arm.obs.y = p.y; }
-    else { arm.goal.x = p.x; arm.goal.y = p.y; }
-  });
-  armCanvas.addEventListener("pointerup", () => { arm.drag = null; });
-  const colCanvas = document.getElementById("col-canvas");
-  function colFromEvent(event) {
-    const rect = colCanvas.getBoundingClientRect();
-    return clamp((event.clientX - rect.left) - 154, -20, 40);
-  }
-  colCanvas.addEventListener("pointerdown", (event) => {
-    col.sweep = false;
-    col.drag = true;
-    colCanvas.setPointerCapture(event.pointerId);
-    col.sd = colFromEvent(event);
-  });
-  colCanvas.addEventListener("pointermove", (event) => {
-    if (!col.drag) return;
-    col.sd = colFromEvent(event);
-  });
-  colCanvas.addEventListener("pointerup", () => { col.drag = false; });
-  document.getElementById("col-sweep").addEventListener("click", () => { col.sweep = !col.sweep; });
-  document.getElementById("goto-a2").addEventListener("click", () => jumpTo(21, "Table A.2", ["Threshold", "10"]));
-  document.getElementById("ik-play").addEventListener("click", () => {
-    ikQj = [0.2, 0.4];
-    ikQa = [0.2, 0.4];
-    ikPhase = "jacobian";
-    ikStep = 0;
-    ikRunning = true;
-  });
-  const dial = document.getElementById("dial-canvas");
-  function dialSet(event) {
-    const rect = dial.getBoundingClientRect();
-    const x = event.clientX - rect.left - 90;
-    const y = event.clientY - rect.top - dial.clientHeight * 0.62;
-    let ang = Math.atan2(y, x) - Math.PI;
-    if (ang < 0) ang += Math.PI * 2;
-    dialDeg = clamp(ang * 180 / Math.PI, 0, 180);
-    if (dashId === "eq9") paintDial();
-  }
-  dial.addEventListener("pointerdown", (event) => { dial.setPointerCapture(event.pointerId); dialSet(event); });
-  dial.addEventListener("pointermove", (event) => { if (event.buttons) dialSet(event); });
-
-  if (!reduce) {
-    requestAnimationFrame(heroLoop);
-    startPipe();
-    buildPlay = true;
-  } else {
-    paintHero();
-    buildPlay = false;
-    document.getElementById("build-play").textContent = "Play";
-    ikRunning = false;
-  }
-  requestAnimationFrame(builderFrame);
-  requestAnimationFrame(armFrame);
-  requestAnimationFrame(colFrame);
-  requestAnimationFrame(ikFrame);
-
-  stops.forEach((stop) => stop.querySelector(".jump").addEventListener("click", () => focusStop(stop)));
   document.getElementById("prev-page").addEventListener("click", () => stepPage(-1));
   document.getElementById("next-page").addEventListener("click", () => stepPage(1));
   pageInput.addEventListener("change", () => {
     follow = false;
-    paintFollow();
+    followBtn.textContent = "Follow the diagram";
     showPaper(Number(pageInput.value), "Page " + pageInput.value, []);
   });
   followBtn.addEventListener("click", () => {
     follow = !follow;
-    paintFollow();
-    if (follow) {
-      const active = document.querySelector(".stop.active") || stops[0];
-      showPaper(Number(active.dataset.page), active.dataset.label, queriesOf(active));
-    }
-  });
-  document.getElementById("next-stop").addEventListener("click", () => {
-    const index = stops.findIndex((stop) => stop.classList.contains("active"));
-    if (index >= 0 && index < stops.length - 1) focusStop(stops[index + 1]);
-  });
-  document.getElementById("prev-stop").addEventListener("click", () => {
-    const index = stops.findIndex((stop) => stop.classList.contains("active"));
-    if (index > 0) focusStop(stops[index - 1]);
+    followBtn.textContent = follow ? "Following the diagram" : "Follow the diagram";
+    if (follow && PAGE[selected]) showPaper(PAGE[selected][0], PAGE[selected][1], PAGE[selected][2]);
   });
   document.addEventListener("keydown", (event) => {
-    if (event.target.closest("input, select, textarea, button")) return;
+    if (event.target.closest("input, textarea, button")) return;
     if (event.key === "ArrowRight") { event.preventDefault(); stepPage(1); }
     if (event.key === "ArrowLeft") { event.preventDefault(); stepPage(-1); }
   });
-  document.getElementById("tour").addEventListener("scroll", () => {
-    if (!follow || pin || hold) return;
-    window.clearTimeout(followTimer);
-    followTimer = window.setTimeout(() => {
-      const root = document.getElementById("tour");
-      const rootTop = root.getBoundingClientRect().top;
-      let best = stops[0];
-      stops.forEach((stop) => {
-        if (stop.getBoundingClientRect().top - rootTop <= 72) best = stop;
-      });
-      if (best.classList.contains("active")) return;
-      setActive(best);
-      showPaper(Number(best.dataset.page), best.dataset.label, queriesOf(best));
-    }, 180);
-  }, { passive: true });
 
-  window.__rgd = { page: 1, highlights: 0, ready: false, errors: [] };
+  window.__rgd = { page: 5, highlights: 0, ready: false, errors: [] };
   window.addEventListener("error", (event) => { window.__rgd.errors.push(String(event.message || "error")); });
   window.addEventListener("unhandledrejection", (event) => {
     const reason = event.reason;
     window.__rgd.errors.push(String(reason && reason.message ? reason.message : reason));
   });
 
+  select("encoder");
+  document.getElementById("g-enc").classList.add("open");
+
   if (!window.pdfjsLib) {
     statusEl.textContent = "PDF.js did not load. Open the PDF directly: " + PDF_URL;
   } else {
     pdfjsLib.GlobalWorkerOptions.workerSrc = workerSrc;
     const task = pdfjsLib.getDocument({ url: PDF_URL, withCredentials: false });
-    task.onProgress = (progress) => {
-      if (progress.total) statusEl.textContent = "Loading the PDF from arXiv… " + Math.min(100, Math.round((progress.loaded / progress.total) * 100)) + "%";
-    };
     task.promise.then((doc) => {
       pdfDoc = doc;
       pageCountEl.textContent = String(doc.numPages);
       pageInput.max = String(doc.numPages);
-      const first = stops[0];
-      return renderPage(1, first.dataset.label, queriesOf(first));
+      const jump = PAGE.encoder;
+      return renderPage(jump[0], jump[1], jump[2]);
     }).then(() => { window.__rgd.ready = true; }).catch((err) => {
-      statusEl.textContent = "The arXiv PDF could not be fetched in this browser (" + (err && err.message ? err.message : "network error") + "). Open it at " + PDF_URL + ".";
+      statusEl.textContent = "The arXiv PDF could not be fetched (" + (err && err.message ? err.message : "network") + "). Open " + PDF_URL + ".";
       window.__rgd.ready = false;
     });
   }
@@ -1479,11 +728,10 @@
   window.addEventListener("resize", () => {
     window.clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(() => {
-      paintHero(); paintBuilder(); paintArm(); paintCol(); paintIk();
-      if (dashId === "eq9") paintDial();
-      const active = document.querySelector(".stop.active") || stops[0];
-      if (pdfDoc && follow) showPaper(Number(active.dataset.page), active.dataset.label, queriesOf(active));
-      else if (pdfDoc) showPaper(currentPage, pageLabel.textContent, []);
+      if (!pdfDoc) return;
+      const jump = PAGE[selected];
+      if (follow && jump) showPaper(jump[0], jump[1], jump[2]);
+      else showPaper(currentPage, pageLabel.textContent, []);
     }, 150);
   });
 })();
