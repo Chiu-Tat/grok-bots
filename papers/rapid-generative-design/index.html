@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rapid generative design — a reading tour</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='2' fill='%23f4b6c6'/%3E%3C/svg%3E">
+  <meta name="description" content="Reading tour of Rapid generative design of task-tailored manipulators: the arXiv PDF beside an AI-by-Hand style diagram of the designer and kinematics networks.">
+  <!--
+    Side-by-side reading follows Paper Tour (Nikolas Rauscher, MIT).
+    The right column follows the clean block-diagram style of AI by Hand
+    (byhand.ai). It is not that app, and it does not copy those figures.
+    PDF.js 3.11.174, Apache-2.0. The paper PDF is streamed from arXiv.
+  -->
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1a1a1a;
+      --muted: #5c5c5c;
+      --line: #e4e4e4;
+      --paper: #f7f7f5;
+      --card: #fff;
+      --stage: #1c1c1c;
+      --pink: #f8d0dc;
+      --pink-line: #e7a3b5;
+      --gray: #f3f4f6;
+      --teal: #cfeedd;
+      --teal-line: #7dbea4;
+      --sans: "Segoe UI", "Avenir Next", Helvetica, Arial, sans-serif;
+      --mono: "IBM Plex Mono", "ui-monospace", "SFMono-Regular", Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; color: var(--ink); background: var(--paper);
+      font-family: var(--sans); display: grid; grid-template-rows: auto minmax(0, 1fr);
+    }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    a { color: #1e3a5f; }
+    .top {
+      display: flex; gap: 1rem; align-items: center; justify-content: space-between;
+      padding: 0.45rem 0.9rem; border-bottom: 1px solid var(--line); background: #fff;
+    }
+    .top h1 { margin: 0; font-size: 1rem; font-weight: 650; }
+    .top p { margin: 0; color: var(--muted); font-size: 0.75rem; }
+    .top nav { display: flex; flex-wrap: wrap; gap: 0.7rem; font-size: 0.75rem; }
+    .split { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(22rem, 0.95fr); min-height: 0; }
+    .pdf-col { background: var(--stage); color: #f4efe6; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; }
+    .pdf-bar, .pdf-foot {
+      display: flex; align-items: center; gap: 0.45rem; padding: 0.4rem 0.65rem;
+      background: #2a2a2a; font-size: 0.75rem;
+    }
+    .pdf-bar .spacer { flex: 1; }
+    .pdf-bar button {
+      background: transparent; border: 1px solid rgba(255,255,255,0.3); color: inherit;
+      border-radius: 999px; padding: 0.15rem 0.6rem;
+    }
+    .pdf-bar input[type="number"] {
+      width: 3rem; background: transparent; border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 8px; color: inherit; padding: 0.1rem 0.25rem;
+    }
+    .stage { overflow: auto; min-height: 0; padding: 0.8rem 0 1.2rem; }
+    .sheet { position: relative; margin: 0 auto; width: fit-content; background: #fff; box-shadow: 0 16px 40px rgba(0,0,0,0.25); }
+    .sheet canvas { display: block; }
+    #highlights, .page-ring { position: absolute; inset: 0; pointer-events: none; }
+    .hl { position: absolute; background: rgba(248, 180, 198, 0.55); mix-blend-mode: multiply; border-radius: 2px; }
+    .page-ring { border: 3px solid transparent; }
+    .page-ring.on { border-color: #e7a3b5; }
+    .pdf-status, .pdf-foot { color: #ddd; }
+    .pdf-foot { line-height: 1.35; }
+    .byhand {
+      min-height: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto;
+      background: #fbfbfa; padding: 0.55rem 0.75rem 0.4rem;
+    }
+    .hand-title { margin: 0; text-align: center; font-size: 1.65rem; font-weight: 750; letter-spacing: -0.03em; }
+    .toolbar { display: flex; justify-content: center; gap: 0.4rem; margin: 0.45rem 0 0.5rem; flex-wrap: wrap; }
+    .toolbar button, .mini {
+      border: 1px solid #ddd; background: #fff; border-radius: 999px; padding: 0.2rem 0.7rem; font-size: 0.78rem;
+    }
+    .toolbar button[aria-pressed="true"] { background: #111; color: #fff; border-color: #111; }
+    .work { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(14rem, 0.85fr); gap: 0.55rem; min-height: 0; }
+    .board, .codebox {
+      background: #fff; border: 1px solid #ececec; border-radius: 14px; min-height: 0; overflow: auto;
+      box-shadow: 0 1px 0 rgba(0,0,0,0.02);
+    }
+    .flow { display: flex; flex-direction: column; align-items: center; padding: 0.85rem 0.6rem 1.1rem; }
+    .row { display: flex; gap: 1.4rem; align-items: flex-start; justify-content: center; }
+    .col { display: flex; flex-direction: column; align-items: center; }
+    .blk {
+      border: 1.5px solid #d7d7d7; background: var(--gray); border-radius: 12px;
+      padding: 0.42rem 0.75rem 0.38rem; min-width: 8.6rem; text-align: center; line-height: 1.15;
+    }
+    .blk .t { display: block; font-weight: 680; font-size: 0.92rem; }
+    .blk .s { display: block; margin-top: 0.12rem; font-size: 0.72rem; color: #444; }
+    .blk.pink { background: #fde8ef; border-color: #f0c2cf; }
+    .blk.teal { background: var(--teal); border-color: var(--teal-line); clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%); border-radius: 4px; }
+    .blk.on { background: var(--pink); border-color: var(--pink-line); box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--pink-line); }
+    .blk.hot { outline: 2px solid #111; outline-offset: 2px; }
+    .arr { color: #777; font-size: 0.68rem; line-height: 1.05; text-align: center; margin: 0.08rem 0; min-height: 1.7rem; }
+    .arr b { display: block; font-weight: 550; color: #555; }
+    .kids { display: none; margin-top: 0.35rem; padding: 0.35rem; border: 1px dashed #e7a3b5; border-radius: 12px; background: #fff; }
+    .group.open > .kids { display: flex; flex-direction: column; align-items: center; }
+    .group { display: flex; flex-direction: column; align-items: center; }
+    .compare { display: none; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.45rem; padding: 0.7rem; }
+    .compare.on { display: grid; }
+    .flow.off { display: none; }
+    .vhead { font-weight: 720; font-size: 0.82rem; margin: 0 0 0.35rem; text-align: center; }
+    .vcol { border: 1px solid #eee; border-radius: 12px; padding: 0.45rem 0.3rem 0.6rem; background: #fafafa; }
+    .vcol .blk { min-width: 0; width: 100%; }
+    .codebox { display: flex; flex-direction: column; }
+    .codehead {
+      display: flex; justify-content: space-between; gap: 0.4rem; align-items: baseline;
+      padding: 0.45rem 0.65rem; border-bottom: 1px solid #f0f0f0; font-size: 0.78rem; font-weight: 650;
+    }
+    .tag { font-size: 0.66rem; letter-spacing: 0.04em; text-transform: uppercase; color: #8a4b5c; background: #fde8ef; border-radius: 999px; padding: 0.08rem 0.4rem; font-weight: 650; }
+    .tag.code { color: #1e3a5f; background: #e7eef6; }
+    pre.src { margin: 0; padding: 0.45rem 0 0.7rem; font-family: var(--mono); font-size: 0.72rem; line-height: 1.45; overflow: auto; }
+    pre.src div { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 0.45rem; padding: 0 0.55rem; white-space: pre-wrap; }
+    pre.src div.hot { background: #fde8ef; }
+    pre.src .ln { color: #b0b0b0; text-align: right; }
+    .cap { margin: 0.35rem 0 0; text-align: center; color: var(--muted); font-size: 0.75rem; }
+    @media (max-width: 960px) {
+      body { height: auto; display: block; }
+      .split { display: block; }
+      .pdf-col { height: 52vh; position: sticky; top: 0; z-index: 2; }
+      .work, .compare.on { grid-template-columns: 1fr; }
+      .byhand { height: auto; }
+      .top { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>Rapid generative design of task-tailored manipulators</h1>
+      <p>Külz, Ha, Althoff · arXiv:2509.13077v2 · IJRR</p>
+    </div>
+    <nav>
+      <a href="https://arxiv.org/abs/2509.13077">Abstract</a>
+      <a href="https://arxiv.org/pdf/2509.13077">PDF</a>
+      <a href="https://doi.org/10.1177/02783649261507695">IJRR</a>
+      <a href="https://github.com/JonathanKuelz/generative-robot-design">Code</a>
+      <a href="https://redirect.cps.cit.tum.de/rd-kuelz">Tasks</a>
+    </nav>
+  </header>
+  <div class="split">
+    <section class="pdf-col" aria-label="Original paper">
+      <div class="pdf-bar">
+        <button type="button" id="prev-page" aria-label="Previous page">Prev</button>
+        <label>Page <input id="page-input" type="number" min="1" value="1" aria-label="Page number"> / <span id="page-count">25</span></label>
+        <button type="button" id="next-page" aria-label="Next page">Next</button>
+        <strong id="page-label" class="spacer">Figure 2</strong>
+        <button type="button" id="follow-btn">Following the diagram</button>
+      </div>
+      <div class="stage" id="stage">
+        <div class="sheet" id="sheet">
+          <canvas id="pdf-canvas" aria-label="Current page of the paper PDF"></canvas>
+          <div id="highlights"></div>
+          <div class="page-ring" id="page-ring"></div>
+        </div>
+        <p class="pdf-status" id="pdf-status">Opening the paper from arXiv…</p>
+      </div>
+      <p class="pdf-foot">The pages are the arXiv PDF, streamed from arxiv.org. They are not stored in this site. Pink marks are highlights for the selected block.</p>
+    </section>
+    <section class="byhand" aria-label="Architecture diagram">
+      <h2 class="hand-title">Generative design</h2>
+      <div class="toolbar" role="tablist">
+        <button type="button" id="view-arch" aria-pressed="true">Architecture</button>
+        <button type="button" id="view-compare" aria-pressed="false">Compare</button>
+        <button type="button" id="step-flow">Step</button>
+      </div>
+      <div class="work">
+        <div class="board" id="board">
+          <div class="flow" id="arch">
+            <div class="row">
+              <button type="button" class="blk pink" data-id="goals"><span class="t">Goals</span><span class="s">9</span></button>
+              <button type="button" class="blk pink" data-id="obstacles"><span class="t">Obstacles</span><span class="s">4</span></button>
+            </div>
+            <div class="arr"><b>embed</b></div>
+            <div class="group" id="g-enc">
+              <button type="button" class="blk" data-id="encoder" data-group="g-enc"><span class="t">Set encoder</span><span class="s">40 · × 4 · 8 heads</span></button>
+              <div class="kids">
+                <button type="button" class="blk" data-id="enc-goal"><span class="t">Goal STE</span><span class="s">9 → 40</span></button>
+                <div class="arr"><b>SAB</b></div>
+                <button type="button" class="blk" data-id="enc-obs"><span class="t">Obstacle STE</span><span class="s">4 → 40</span></button>
+                <div class="arr"><b>pool</b></div>
+                <button type="button" class="blk pink" data-id="enc-e"><span class="t">eG, eO</span><span class="s">40</span></button>
+              </div>
+            </div>
+            <div class="arr"><b>condition</b></div>
+            <div class="row">
+              <div class="group" id="g-d">
+                <button type="button" class="blk" data-id="designer" data-group="g-d"><span class="t">Designer D</span><span class="s">decoder × 8</span></button>
+                <div class="kids">
+                  <button type="button" class="blk" data-id="d-seed"><span class="t">Seed</span><span class="s">random θ0</span></button>
+                  <div class="arr"><b>encode</b></div>
+                  <button type="button" class="blk" data-id="d-dec"><span class="t">Decoder</span><span class="s">× 8 · 8 heads</span></button>
+                  <div class="arr"><b>project</b></div>
+                  <button type="button" class="blk" data-id="d-ff"><span class="t">FF</span><span class="s">128 × 4</span></button>
+                  <div class="arr"><b>sample</b></div>
+                  <button type="button" class="blk pink" data-id="theta"><span class="t">θ link</span><span class="s">5-way or 3</span></button>
+                </div>
+              </div>
+              <div class="group" id="g-k">
+                <button type="button" class="blk" data-id="kinematics" data-group="g-k"><span class="t">Kinematics K</span><span class="s">4 heads</span></button>
+                <div class="kids">
+                  <button type="button" class="blk" data-id="k-in"><span class="t">Concat</span><span class="s">goal ∥ eO ∥ θ</span></button>
+                  <div class="arr"><b>MLP</b></div>
+                  <button type="button" class="blk" data-id="k-mlp"><span class="t">Hidden</span><span class="s">256 × 4</span></button>
+                  <div class="arr"><b>tanh</b></div>
+                  <button type="button" class="blk pink" data-id="q"><span class="t">Q</span><span class="s">atan2(y, x)</span></button>
+                </div>
+              </div>
+            </div>
+            <div class="arr"><b>FK</b></div>
+            <button type="button" class="blk" data-id="fk"><span class="t">Forward kinematics</span><span class="s">pose of last link</span></button>
+            <div class="arr"><b>pose + collision</b></div>
+            <button type="button" class="blk teal" data-id="loss"><span class="t">Loss L</span><span class="s">Eq. 1</span></button>
+            <div class="arr"><b>refine</b></div>
+            <button type="button" class="blk" data-id="refine"><span class="t">Jacobian, then Adam</span><span class="s">§3.6</span></button>
+          </div>
+          <div class="compare" id="compare">
+            <div class="vcol">
+              <p class="vhead">Modular</p>
+              <button type="button" class="blk" data-id="v-mod"><span class="t">5 modules</span><span class="s">I … V</span></button>
+              <div class="arr"><b>Gumbel</b></div>
+              <button type="button" class="blk hot" data-id="v-mod-c"><span class="t">Straight-through</span><span class="s">discrete in train</span></button>
+              <div class="arr"><b>θ</b></div>
+              <button type="button" class="blk" data-id="v-mod-o"><span class="t">Adam on q only</span><span class="s">design stays discrete</span></button>
+            </div>
+            <div class="vcol">
+              <p class="vhead">Economic</p>
+              <button type="button" class="blk" data-id="v-eco"><span class="t">α</span><span class="s">{0, ±π/2}</span></button>
+              <div class="arr"><b>hybrid</b></div>
+              <button type="button" class="blk hot" data-id="v-eco-c"><span class="t">a, d</span><span class="s">{0} ∪ bands</span></button>
+              <div class="arr"><b>θ</b></div>
+              <button type="button" class="blk" data-id="v-eco-o"><span class="t">Adam on θ and q</span><span class="s">continuous parts</span></button>
+            </div>
+            <div class="vcol">
+              <p class="vhead">Free</p>
+              <button type="button" class="blk" data-id="v-free"><span class="t">a, d, α</span><span class="s">continuous</span></button>
+              <div class="arr"><b>sigmoid</b></div>
+              <button type="button" class="blk hot" data-id="v-free-c"><span class="t">Squash</span><span class="s">bounds only</span></button>
+              <div class="arr"><b>θ</b></div>
+              <button type="button" class="blk" data-id="v-free-o"><span class="t">Adam on θ and q</span><span class="s">all continuous</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="codebox">
+          <div class="codehead"><span id="code-title">Figure 2</span><span class="tag" id="code-tag">paper</span></div>
+          <pre class="src" id="src"></pre>
+        </div>
+      </div>
+      <p class="cap" id="cap">Click a block. Shapes are from the paper or the public code. Empty shapes are left empty.</p>
+    </section>
+  </div>
+  <script src="vendor/pdf.min.js"></script>
+  <script>
+(function () {
+  "use strict";
+  const PDF_URL = "https://arxiv.org/pdf/2509.13077";
+  const workerSrc = new URL("vendor/pdf.worker.min.js", window.location.href).href;
+  const statusEl = document.getElementById("pdf-status");
+  const canvas = document.getElementById("pdf-canvas");
+  const highlights = document.getElementById("highlights");
+  const ring = document.getElementById("page-ring");
+  const stage = document.getElementById("stage");
+  const pageInput = document.getElementById("page-input");
+  const pageCountEl = document.getElementById("page-count");
+  const pageLabel = document.getElementById("page-label");
+  const followBtn = document.getElementById("follow-btn");
+  const ctx = canvas.getContext("2d", { alpha: false });
+  const buffer = document.createElement("canvas");
+  const bufferCtx = buffer.getContext("2d", { alpha: false });
+  let pdfDoc = null, renderGen = 0, renderTask = null, currentPage = 1, follow = true;
+
+  const ORDER = ["goals", "obstacles", "encoder", "designer", "kinematics", "theta", "q", "fk", "loss", "refine"];
+
+  function snip(title, tag, lines) { return { title: title, tag: tag, lines: lines }; }
+  const SRC = {
+    goals: snip("Appendix A.4", "paper", [
+      "Each goal is nine values",
+      "(x, y, z, r1, …, r6).",
+      "r1…r6: Zhou et al. 2019",
+      "orientation, continuous."
+    ]),
+    obstacles: snip("Appendix A.4", "paper", [
+      "Sphere obstacle: (x, y, z, r).",
+      "Four numbers.",
+      "Links are capsules."
+    ]),
+    encoder: snip("Table A.2 · code", "code", [
+      "# conf/encoder/set_transformer.yaml",
+      "encoding_dim: 40",
+      "n_heads: 8",
+      "goal_attention_blocks: 4",
+      "# paper A.10 uses dimension 40",
+      "# paper Table A.2: 4 layers, 8 heads"
+    ]),
+    "enc-goal": snip("setup.py", "code", [
+      "SetTransformer(",
+      "  goals_feature_dim,  # 9 if pose",
+      "  encoding_dim,       # 40",
+      "  n_heads,            # 8",
+      "  goal_attention_blocks  # 4",
+      ")"
+    ]),
+    "enc-obs": snip("setup.py", "code", [
+      "features_per_obstacle = 4",
+      "SetTransformer(",
+      "  4, 40, 8, 4",
+      ")"
+    ]),
+    "enc-e": snip("§3.3", "paper", [
+      "eO shared by D and K.",
+      "eG goes to D only.",
+      "No direct ∂Q / ∂eG.",
+      "Both live in R^40."
+    ]),
+    designer: snip("Table A.2 · gpt.yaml", "code", [
+      "# conf/designer/gpt.yaml",
+      "n_layers: 8",
+      "n_heads: 8",
+      "parameter_layers: [128, 128, 128, 128]",
+      "robots_per_goal: 2",
+      "# paper Table A.2 matches 8 and 8",
+      "# 2 is the code default, not the",
+      "# 8 candidates used at evaluation"
+    ]),
+    "d-seed": snip("Algorithm 1", "paper", [
+      "seed ← uniform random",
+      "θ0 ← initialize from seed",
+      "The seed is discarded",
+      "after the last link."
+    ]),
+    "d-dec": snip("Algorithm 1", "paper", [
+      "for i = 1 … dof:",
+      "  x ← positional_encoding(θ)",
+      "  y ← decoder(x, enc)",
+      "Decoder depth 8, 8 heads."
+    ]),
+    "d-ff": snip("setup.py", "code", [
+      "parameter_layers = [",
+      "  encoding_dim,          # 40",
+      "  *parameter_layers,     # 128 × 4",
+      "  constraints.input_size",
+      "]",
+      "# modular input_size = 5",
+      "# one logit per module"
+    ]),
+    theta: snip("§4.1 · §4.2", "paper", [
+      "DH: θ is n × 3",
+      "columns d, a, α.",
+      "Modular: 5 module types.",
+      "Six DOF: 5^6 = 15625.",
+      "Code: ALL_MODULES = I…V."
+    ]),
+    kinematics: snip("conf/ik/defaults.yaml", "code", [
+      "ik_heads: 4",
+      "ik_layers: [256, 256, 256, 256]",
+      "num_shared_ik_layers: 1",
+      "# paper §5 uses 4 initial",
+      "# IK solutions per goal"
+    ]),
+    "k-in": snip("ik_network.py", "code", [
+      "problem = goals ∥ encode_env",
+      "x = problem ∥ robot",
+      "# goal dim 9 when pose",
+      "# eO dim 40",
+      "# robot: 5 × n modular,",
+      "# or 3 × n for DH"
+    ]),
+    "k-mlp": snip("setup.py", "code", [
+      "ik_layers = [",
+      "  task_data_dim,",
+      "  256, 256, 256, 256,",
+      "  n_joints * 2",
+      "]",
+      "# last width is sin, cos",
+      "# per joint. Not a printed",
+      "# total in the paper."
+    ]),
+    q: snip("§3.5", "paper", [
+      "Network returns (x, y)",
+      "per joint.",
+      "q = atan2(y, x)",
+      "so q is in [−π, π]."
+    ]),
+    fk: snip("Equation 2", "paper", [
+      "d = ||p − p_FK||",
+      "  + w_r arccos(",
+      "      (tr(R) − 1) / 2",
+      "    )",
+      "Frame is the last link."
+    ]),
+    loss: snip("Equation 1", "paper", [
+      "L(θ, Q) = Σ_i (",
+      "  w_d d(g_i, FK)",
+      "  + w_col c_col",
+      ") + w_h c_h(θ)",
+      "  + w_reg c_reg",
+      "Table A.2: w_d 5,",
+      "w_col 0.6, w_r 0.286."
+    ]),
+    refine: snip("§3.6", "paper", [
+      "1. Jacobian on pose only.",
+      "2. Then Adam on residual",
+      "   pose, collision, and",
+      "   continuous θ.",
+      "Modular: Adam on q only.",
+      "Table A.2: IK ≤ 50,",
+      "Adam 200."
+    ]),
+    "v-mod": snip("§4.2 · robco_modules.py", "code", [
+      "ALL_MODULES = (I, II, III, IV, V)",
+      "I     joint only",
+      "II    short I, 150 mm",
+      "III   long I, 350 mm",
+      "IV    L, 165 mm",
+      "V     L, 440 mm"
+    ]),
+    "v-mod-c": snip("§3.4", "paper", [
+      "Gumbel-Softmax.",
+      "Straight-through estimator.",
+      "Modules stay discrete",
+      "in training and at test."
+    ]),
+    "v-mod-o": snip("§5.1", "paper", [
+      "Gradient steps move joints.",
+      "Design parameters are",
+      "discrete, so they stay."
+    ]),
+    "v-eco": snip("§4.1", "paper", [
+      "α ∈ {0, π/2, −π/2}",
+      "meters."
+    ]),
+    "v-eco-c": snip("§4.1", "paper", [
+      "d ∈ {0} ∪ [0.1, 0.4]",
+      "a ∈ {0} ∪ [−0.4, −0.1]",
+      "       ∪ [0.1, 0.4]",
+      "Gumbel on the discrete part."
+    ]),
+    "v-eco-o": snip("§3.6 · §5.3", "paper", [
+      "Adam warm-starts from",
+      "continuous θ and from q."
+    ]),
+    "v-free": snip("§3.4", "paper", [
+      "Each free parameter is",
+      "Normal, then sigmoid.",
+      "Figure 4 draws α = −2π/5",
+      "as one free example."
+    ]),
+    "v-free-c": snip("conf/constraints/free.yaml", "code", [
+      "param_constraints:",
+      "  unconstrained,",
+      "  sample_normal_maxval,",
+      "  sample_normal_maxval",
+      "# α free; a and d squashed"
+    ]),
+    "v-free-o": snip("§5.3", "paper", [
+      "Same Adam stage as",
+      "economic mode.",
+      "Continuous θ can move."
+    ])
+  };
+
+  const PAGE = {
+    goals: [6, "Embeddings", ["signed distance between a query", "Algorithm 1"]],
+    obstacles: [5, "Equation 3", ["decreases exponentially", "spheres"]],
+    encoder: [5, "Figure 2", ["Figure 2"]],
+    "enc-goal": [5, "Figure 2", ["Figure 2"]],
+    "enc-obs": [5, "Figure 2", ["Figure 2"]],
+    "enc-e": [5, "Figure 2", ["Figure 2"]],
+    designer: [6, "Algorithm 1", ["Algorithm 1", "sequence of links"]],
+    "d-seed": [6, "Algorithm 1", ["Algorithm 1"]],
+    "d-dec": [6, "Algorithm 1", ["Algorithm 1"]],
+    "d-ff": [6, "Algorithm 1", ["Algorithm 1"]],
+    theta: [7, "Figure 4", ["Figure 4"]],
+    kinematics: [8, "Section 3.5", ["atan2", "pseudo-inverse"]],
+    "k-in": [8, "Section 3.5", ["atan2"]],
+    "k-mlp": [8, "Section 3.5", ["atan2"]],
+    q: [8, "Section 3.5", ["atan2"]],
+    fk: [5, "Equation 2", ["rotation theorem", "0.2"]],
+    loss: [4, "Equation 1", ["Problem statement", "hardware cost"]],
+    refine: [8, "Section 3.6", ["pseudo-inverse"]],
+    "v-mod": [9, "Section 4.2", ["15625", "150mm", "150 mm"]],
+    "v-mod-c": [7, "Figure 4", ["Gumbel-Softmax", "Figure 4"]],
+    "v-mod-o": [10, "Section 5.1", ["6.71"]],
+    "v-eco": [9, "Section 4.1", ["0.4", "economic"]],
+    "v-eco-c": [7, "Figure 4", ["Figure 4"]],
+    "v-eco-o": [14, "Table 2", ["Table 2", "96.53"]],
+    "v-free": [7, "Figure 4", ["Figure 4"]],
+    "v-free-c": [7, "Figure 4", ["Figure 4"]],
+    "v-free-o": [14, "Table 2", ["96.53"]]
+  };
+
+  let selected = "encoder";
+  let stepAt = 0;
+
+  function renderCode(id) {
+    const spec = SRC[id];
+    document.getElementById("code-title").textContent = spec.title;
+    const tag = document.getElementById("code-tag");
+    tag.textContent = spec.tag;
+    tag.className = "tag" + (spec.tag === "code" ? " code" : "");
+    const pre = document.getElementById("src");
+    pre.replaceChildren();
+    spec.lines.forEach((line, i) => {
+      const row = document.createElement("div");
+      if (i > 0) row.className = "hot";
+      const ln = document.createElement("span");
+      ln.className = "ln";
+      ln.textContent = String(i + 1);
+      const tx = document.createElement("span");
+      tx.textContent = line;
+      row.append(ln, tx);
+      pre.appendChild(row);
+    });
+    const jump = PAGE[id];
+    document.getElementById("cap").textContent = spec.tag === "code"
+      ? "Public code, default config. The paper’s Table A.2 is the matching published width and depth."
+      : "From the paper. The PDF on the left is that passage.";
+    if (follow && jump) showPaper(jump[0], jump[1], jump[2]);
+  }
+
+  function select(id) {
+    selected = id;
+    document.querySelectorAll(".blk").forEach((el) => el.classList.toggle("on", el.dataset.id === id));
+    const button = document.querySelector('.blk[data-id="' + id + '"]');
+    if (button && button.dataset.group) {
+      document.querySelectorAll(".group").forEach((g) => g.classList.toggle("open", g.id === button.dataset.group));
+    }
+    renderCode(id);
+    if (button) button.scrollIntoView({ block: "nearest" });
+  }
+
+  document.getElementById("board").addEventListener("click", (event) => {
+    const button = event.target.closest(".blk");
+    if (!button) return;
+    const group = button.dataset.group;
+    if (group && selected === button.dataset.id) {
+      document.getElementById(group).classList.toggle("open");
+      return;
+    }
+    if (group) document.querySelectorAll(".group").forEach((g) => g.classList.remove("open"));
+    select(button.dataset.id);
+    if (group) document.getElementById(group).classList.add("open");
+  });
+
+  document.getElementById("view-arch").addEventListener("click", () => {
+    document.getElementById("arch").classList.remove("off");
+    document.getElementById("compare").classList.remove("on");
+    document.getElementById("view-arch").setAttribute("aria-pressed", "true");
+    document.getElementById("view-compare").setAttribute("aria-pressed", "false");
+    select(selected && SRC[selected] && !selected.startsWith("v-") ? selected : "encoder");
+  });
+  document.getElementById("view-compare").addEventListener("click", () => {
+    document.getElementById("arch").classList.add("off");
+    document.getElementById("compare").classList.add("on");
+    document.getElementById("view-arch").setAttribute("aria-pressed", "false");
+    document.getElementById("view-compare").setAttribute("aria-pressed", "true");
+    select("v-mod-c");
+  });
+  document.getElementById("step-flow").addEventListener("click", () => {
+    document.getElementById("arch").classList.remove("off");
+    document.getElementById("compare").classList.remove("on");
+    document.getElementById("view-arch").setAttribute("aria-pressed", "true");
+    document.getElementById("view-compare").setAttribute("aria-pressed", "false");
+    stepAt = (stepAt + 1) % ORDER.length;
+    select(ORDER[stepAt]);
+  });
+
+  function queriesOf(list) { return list || []; }
+  function highlight(items, viewport, queries) {
+    highlights.replaceChildren();
+    if (!queries || !queries.length) return 0;
+    let norm = "";
+    const map = [];
+    items.forEach((item, index) => {
+      if (!item.str) return;
+      const piece = item.str.toLowerCase().replace(/\u00ad/g, "");
+      for (const ch of piece) {
+        if (/\s/.test(ch)) { if (!norm.endsWith(" ")) { norm += " "; map.push(index); } }
+        else { norm += ch; map.push(index); }
+      }
+      if (norm && !norm.endsWith(" ")) { norm += " "; map.push(index); }
+    });
+    const compact = norm.replace(/\s+/g, "");
+    const compactMap = [];
+    for (let i = 0; i < norm.length; i++) if (norm[i] !== " ") compactMap.push(map[i]);
+    let found = null, useCompact = false;
+    for (const query of queries) {
+      const needle = query.toLowerCase().replace(/\s+/g, " ").trim();
+      const at = norm.indexOf(needle);
+      if (at >= 0) { found = { at: at, end: at + needle.length }; break; }
+      const tight = needle.replace(/\s+/g, "");
+      const at2 = compact.indexOf(tight);
+      if (at2 >= 0) { found = { at: at2, end: at2 + tight.length }; useCompact = true; break; }
+    }
+    if (!found) return 0;
+    const indexMap = useCompact ? compactMap : map;
+    const seen = new Set();
+    for (let i = found.at; i < found.end && i < indexMap.length; i++) seen.add(indexMap[i]);
+    let first = null;
+    seen.forEach((index) => {
+      const item = items[index];
+      if (!item) return;
+      const tx = pdfjsLib.Util.transform(viewport.transform, item.transform);
+      const fontHeight = Math.hypot(tx[2], tx[3]) || 10;
+      const mark = document.createElement("div");
+      mark.className = "hl";
+      mark.style.left = tx[4] + "px";
+      mark.style.top = (tx[5] - fontHeight) + "px";
+      mark.style.width = Math.max(4, (item.width || 0) * viewport.scale) + "px";
+      mark.style.height = (fontHeight * 1.15) + "px";
+      highlights.appendChild(mark);
+      if (!first) first = mark;
+    });
+    if (first) {
+      const sheet = document.getElementById("sheet");
+      const maxScroll = Math.max(0, sheet.offsetHeight - stage.clientHeight + 8);
+      const target = Math.min(maxScroll, Math.max(0, first.offsetTop - 36));
+      const viewTop = stage.scrollTop, viewBottom = viewTop + stage.clientHeight;
+      if (first.offsetTop < viewTop + 12 || first.offsetTop > viewBottom - 48) stage.scrollTo({ top: target, behavior: "auto" });
+    }
+    return highlights.childElementCount;
+  }
+
+  async function renderPage(pageNumber, label, queries) {
+    if (!pdfDoc) return null;
+    const page = Math.min(pdfDoc.numPages, Math.max(1, pageNumber));
+    const gen = ++renderGen;
+    currentPage = page;
+    pageInput.value = String(page);
+    pageLabel.textContent = label || ("Page " + page);
+    const pdfPage = await pdfDoc.getPage(page);
+    if (gen !== renderGen) return;
+    const base = pdfPage.getViewport({ scale: 1 });
+    const scale = Math.max(0.6, (stage.clientWidth - 28) / base.width);
+    const viewport = pdfPage.getViewport({ scale: scale });
+    const outputScale = Math.min(window.devicePixelRatio || 1, 2);
+    buffer.width = Math.floor(viewport.width * outputScale);
+    buffer.height = Math.floor(viewport.height * outputScale);
+    if (renderTask) { renderTask.cancel(); renderTask = null; }
+    renderTask = pdfPage.render({
+      canvasContext: bufferCtx,
+      viewport: viewport,
+      transform: outputScale !== 1 ? [outputScale, 0, 0, outputScale, 0, 0] : null
+    });
+    try { await renderTask.promise; }
+    catch (err) { if (err && err.name === "RenderingCancelledException") return; throw err; }
+    if (gen !== renderGen) return;
+    canvas.width = buffer.width;
+    canvas.height = buffer.height;
+    canvas.style.width = Math.floor(viewport.width) + "px";
+    canvas.style.height = Math.floor(viewport.height) + "px";
+    highlights.style.width = canvas.style.width;
+    highlights.style.height = canvas.style.height;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(buffer, 0, 0);
+    const text = await pdfPage.getTextContent();
+    if (gen !== renderGen) return;
+    const marks = highlight(text.items, viewport, queries || []);
+    ring.classList.add("on");
+    statusEl.textContent = "";
+    window.__rgd.page = page;
+    window.__rgd.highlights = marks;
+    return marks;
+  }
+  function showPaper(page, label, queries) {
+    Promise.resolve(renderPage(page, label, queries)).catch((err) => {
+      if (err && err.name === "RenderingCancelledException") return;
+      statusEl.textContent = "Could not draw that page. " + (err && err.message ? err.message : "");
+    });
+  }
+  function stepPage(delta) {
+    follow = false;
+    followBtn.textContent = "Follow the diagram";
+    showPaper(currentPage + delta, "Page " + (currentPage + delta), []);
+  }
+  document.getElementById("prev-page").addEventListener("click", () => stepPage(-1));
+  document.getElementById("next-page").addEventListener("click", () => stepPage(1));
+  pageInput.addEventListener("change", () => {
+    follow = false;
+    followBtn.textContent = "Follow the diagram";
+    showPaper(Number(pageInput.value), "Page " + pageInput.value, []);
+  });
+  followBtn.addEventListener("click", () => {
+    follow = !follow;
+    followBtn.textContent = follow ? "Following the diagram" : "Follow the diagram";
+    if (follow && PAGE[selected]) showPaper(PAGE[selected][0], PAGE[selected][1], PAGE[selected][2]);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.target.closest("input, textarea, button")) return;
+    if (event.key === "ArrowRight") { event.preventDefault(); stepPage(1); }
+    if (event.key === "ArrowLeft") { event.preventDefault(); stepPage(-1); }
+  });
+
+  window.__rgd = { page: 5, highlights: 0, ready: false, errors: [] };
+  window.addEventListener("error", (event) => { window.__rgd.errors.push(String(event.message || "error")); });
+  window.addEventListener("unhandledrejection", (event) => {
+    const reason = event.reason;
+    window.__rgd.errors.push(String(reason && reason.message ? reason.message : reason));
+  });
+
+  select("encoder");
+  document.getElementById("g-enc").classList.add("open");
+
+  if (!window.pdfjsLib) {
+    statusEl.textContent = "PDF.js did not load. Open the PDF directly: " + PDF_URL;
+  } else {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = workerSrc;
+    const task = pdfjsLib.getDocument({ url: PDF_URL, withCredentials: false });
+    task.promise.then((doc) => {
+      pdfDoc = doc;
+      pageCountEl.textContent = String(doc.numPages);
+      pageInput.max = String(doc.numPages);
+      const jump = PAGE.encoder;
+      return renderPage(jump[0], jump[1], jump[2]);
+    }).then(() => { window.__rgd.ready = true; }).catch((err) => {
+      statusEl.textContent = "The arXiv PDF could not be fetched (" + (err && err.message ? err.message : "network") + "). Open " + PDF_URL + ".";
+      window.__rgd.ready = false;
+    });
+  }
+
+  let resizeTimer = 0;
+  window.addEventListener("resize", () => {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => {
+      if (!pdfDoc) return;
+      const jump = PAGE[selected];
+      if (follow && jump) showPaper(jump[0], jump[1], jump[2]);
+      else showPaper(currentPage, pageLabel.textContent, []);
+    }, 150);
+  });
+})();
+  </script>
+</body>
+</html>
